@@ -1,0 +1,70 @@
+% Compilar con: xelatex identidad.tex
+\documentclass[12pt,a4paper]{article}
+\usepackage{fontspec}
+\usepackage[spanish,russian]{babel}
+\babelfont{rm}{DejaVu Sans}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\usepackage[hidelinks]{hyperref}
+
+\title{Diseño Conceptual de Блядь Linux}
+\author{Proyecto final -- Sistemas Operativos}
+\date{Noviembre de 2026}
+
+\begin{document}
+\maketitle
+
+\section{Público objetivo}
+Desarrolladores web full-stack y DevOps junior de Latinoamérica que trabajan con
+PHP~8.x y Node.js en equipos con 8--16\,GB de RAM, y que necesitan un entorno
+idéntico en la laptop, en una VM y en el servidor. El perfil concreto es quien
+configura LAMP/LEMP, bases de datos y contenedores varias veces al mes.
+
+\section{Valor diferencial}
+Un único script, \texttt{dev-setup.sh}, configura el mismo stack en las dos
+versiones (Wayland y X11). Además, el blog local en
+\texttt{http://localhost/blog} documenta el propio sistema mientras se construye:
+la documentación nunca queda desactualizada respecto de la ISO.
+
+\section{Filosofía del sistema}
+\begin{itemize}
+  \item Reproducible con un comando: \texttt{./build.sh} genera ambas ISOs.
+  \item Rolling release controlada: Arch como base, pero con versiones fijadas en
+    el perfil \texttt{archiso} para que el docente obtenga el mismo resultado.
+  \item Sin escritorios pesados: solo Window Managers (niri o i3).
+  \item Documentar mientras se construye: cada grupo del script actualiza el blog.
+\end{itemize}
+
+\section{Identidad visual (marca)}
+\textbf{Nombre:} Блядь Linux (cirílico). Se mantiene la grafía cirílica por
+decisión del autor del proyecto. \textbf{Eslogan:} ``Tu entorno, igual en todas
+partes''. El logotipo vectorial está en \texttt{brand/logo.svg} y su arte ASCII en
+\texttt{brand/logo-ascii.txt}: un núcleo hexagonal rodeado por seis nodos, uno
+por cada eje rector de este documento.
+
+\section{Interfaz gráfica}
+\begin{description}
+  \item[Versión A (Wayland)] \textbf{niri}: compositor scrollable tiling;
+    las ventanas se organizan en columnas y se recorren verticalmente. Ligero,
+    con configuración KDL en \texttt{config.kdl}.
+  \item[Versión B (X11)] \textbf{i3} (paquete \texttt{i3-wm}): WM de mosaico
+    clásico, estable y muy documentado, ideal para hardware modesto y sesiones
+    remotas.
+\end{description}
+Se descartan GNOME, KDE y XFCE por ser entornos de escritorio completos y
+contradecir la filosofía de minimalismo.
+
+\section{Selección de la base}
+Se elige \textbf{Arch Linux} sobre Debian y Fedora porque:
+\begin{enumerate}
+  \item \texttt{archiso} y \texttt{mkarchiso} son las herramientas oficiales y
+    producen ISOs híbridas Live + instalables.
+  \item \texttt{archinstall} es el instalador aceptado por la tarea para bases Arch
+    (alternativa a Calamares).
+  \item Rolling release: PHP, Node.js y Docker se obtienen en versiones recientes
+    sin repositorios externos.
+  \item \texttt{pacman --needed} evita reinstalar paquetes ya presentes y hace el
+    script idempotente.
+\end{enumerate}
+
+\end{document}

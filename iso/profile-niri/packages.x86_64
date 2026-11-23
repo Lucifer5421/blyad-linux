@@ -1,0 +1,51 @@
+# Base del sistema
+base
+base-devel
+linux
+linux-firmware
+sudo
+archinstall
+
+# Red y servicios
+networkmanager
+openssh
+vsftpd
+docker
+git
+
+# Wayland / niri (Versión A)
+niri
+seatd
+waybar
+fuzzel
+kitty
+xdg-desktop-portal
+xdg-desktop-portal-gtk
+xdg-desktop-portal-wlr
+mesa
+noto-fonts
+
+# Audio
+pipewire
+pipewire-audio
+wireplumber
+
+# Stack web (semana 2)
+nginx
+php
+php-fpm
+php-apache
+phpmyadmin
+mariadb
+postgresql
+nodejs
+npm
+composer
+
+# Blog y productividad
+hugo
+vim
+neovim
+lazygit
+btop
+yazi

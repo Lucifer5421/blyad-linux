@@ -1,0 +1,9 @@
+NAME="Блядь Linux"
+PRETTY_NAME="Блядь Linux (i3, X11)"
+ID=blyadlinux
+ID_LIKE=arch
+VERSION_ID=1.0.0
+BUILD_ID=rolling
+ANSI_COLOR="38;2;245;158;11"
+HOME_URL="https://example.io"
+LOGO=blyadlinux

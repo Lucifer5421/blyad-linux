@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Блядь Linux">
+  <rect width="256" height="256" rx="48" fill="#111827"/>
+  <g fill="none" stroke="#f59e0b" stroke-width="8">
+    <path d="M128 28 205 72v88l-77 44-77-44V72z"/>
+    <path d="M128 76 167 99v46l-39 23-39-23V99z" stroke="#38bdf8"/>
+  </g>
+  <text x="128" y="132" text-anchor="middle" font-family="DejaVu Sans, sans-serif"
+        font-size="26" font-weight="bold" fill="#f8fafc">БЛЯДЬ</text>
+</svg>

@@ -1,0 +1,10 @@
+iso/work-*/
+iso/out/*.iso
+iso/out/*.log
+blog/public/
+blog/resources/
+blog/themes/
+*.aux
+*.log
+*.out
+*.pdf

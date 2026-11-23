@@ -1,0 +1,78 @@
+% Compilar con: xelatex README.tex
+\documentclass[11pt,a4paper]{report}
+\usepackage{fontspec}
+\usepackage[spanish,russian]{babel}
+\babelfont{rm}{DejaVu Sans}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\lstset{basicstyle=\ttfamily\small,backgroundcolor=\color{gray!10},frame=single}
+
+\title{Manual Técnico de Блядь Linux}
+\author{Proyecto final -- Sistemas Operativos}
+\date{Noviembre de 2026}
+
+\begin{document}
+\maketitle
+\tableofcontents
+
+\chapter{Introducción}
+Блядь Linux es una distribución \emph{no independiente} basada en Arch Linux.
+No construye un kernel propio: parte de una base reconocida y añade identidad,
+automatización y un entorno de desarrollo web completo mediante scripts y
+dotfiles. El producto son dos imágenes ISO híbridas (Live e instalables):
+Versión~A con niri (Wayland) y Versión~B con i3 (X11).
+
+\chapter{Arquitectura}
+\begin{description}
+  \item[Base] Arch Linux; herramienta de construcción \texttt{archiso};
+    instalador \texttt{archinstall}.
+  \item[Stack web] Nginx + PHP~8.x (mysql, pgsql, curl, gd, mbstring, xml),
+    MariaDB y PostgreSQL activos, phpMyAdmin en \texttt{localhost/phpmyadmin}.
+  \item[Runtimes] Node.js con npm/pnpm y Composer.
+  \item[Servicios] OpenSSH, FTP, Docker, Git.
+  \item[Editores] Vim, Neovim, VSCodium; TUI: LazyGit, Btop, Yazi.
+  \item[IA] Agente OpenCode accesible por atajo de teclado.
+\end{description}
+
+\chapter{Reproducción desde cero}
+\begin{enumerate}
+  \item Instalar dependencias del host:
+    \begin{lstlisting}
+sudo pacman -S archiso archinstall hugo texlive-xetex texlive-lang-cyrillic
+    \end{lstlisting}
+  \item Clonar el repositorio y situarse en la raíz.
+  \item Compilar ambas ISOs:
+    \begin{lstlisting}
+./build.sh
+    \end{lstlisting}
+  \item Verificar en QEMU/KVM:
+    \begin{lstlisting}
+qemu-system-x86_64 -m 2048 -cdrom iso/out/BlyadLinux-niri.iso -boot d
+    \end{lstlisting}
+\end{enumerate}
+
+\chapter{Instalación y uso del script modular}
+Tras arrancar la ISO, configurar el entorno con:
+\begin{lstlisting}
+sudo ./dev-setup.sh --group full --wm niri
+sudo ./dev-setup.sh --group web --dry-run
+    \end{lstlisting}
+Grupos disponibles: \texttt{web}, \texttt{editors}, \texttt{services},
+\texttt{full}.
+
+\chapter{Blog dual}
+El blog local se sirve en \texttt{http://localhost/blog} mediante Nginx.
+El blog público se publica con Hugo en GitHub Pages/Netlify y se vincula al
+dominio \texttt{.io}. Si el DNS falla, se acepta el subdominio del proveedor.
+
+\chapter{Pruebas y contingencia}
+Verificar Live $\to$ instalación $\to$ reinicio $\to$ persistencia de servicios.
+Si falla niri, se entrega i3 como versión principal con los logs del fallo.
+Si no se logra la ISO híbrida, se entregan scripts \texttt{archinstall} sobre una
+ISO oficial limpia de Arch.
+
+\end{document}

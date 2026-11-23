@@ -1,0 +1,18 @@
+baseURL = "https://blyad-linux.netlify.app/"
+languageCode = "es-ES"
+title = "Блядь Linux"
+theme = "hugo-theme-terminal"
+
+[params]
+  description = "Tu entorno, igual en todas partes — distro Arch + niri/i3"
+  author = "Блядь Linux"
+
+[[menu.main]]
+  name = "Inicio"
+  url = "/"
+  weight = 1
+
+[[menu.main]]
+  name = "Proyecto"
+  url = "/posts/"
+  weight = 2

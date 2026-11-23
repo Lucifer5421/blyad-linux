@@ -1,0 +1,2 @@
+# Permite al usuario live administrar el sistema sin contraseña
+blyad ALL=(ALL:ALL) NOPASSWD: ALL

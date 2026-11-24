@@ -1,0 +1,13 @@
+[build]
+  base = "blog"
+  publish = "blog/public"
+  command = "hugo --minify"
+
+[build.environment]
+  HUGO_VERSION = "0.170.1"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"

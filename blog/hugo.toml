@@ -1,7 +1,7 @@
 baseURL = "https://blyad-linux.netlify.app/"
-languageCode = "es-ES"
+locale = "es-ES"
 title = "Блядь Linux"
-theme = "hugo-theme-terminal"
+enableRobotsTXT = true
 
 [params]
   description = "Tu entorno, igual en todas partes — distro Arch + niri/i3"

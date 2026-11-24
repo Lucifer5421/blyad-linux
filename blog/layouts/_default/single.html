@@ -1,0 +1,8 @@
+{{ define "main" }}
+<article>
+  <h1>{{ .Title }}</h1>
+  <p class="date">{{ .Date.Format "2 de enero de 2006" }} · {{ .Site.Params.author }}</p>
+  {{ .Content }}
+</article>
+<p><a href="/posts/">← Volver a las entradas</a></p>
+{{ end }}

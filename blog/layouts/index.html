@@ -1,0 +1,22 @@
+{{ define "main" }}
+<section class="hero">
+  <h1>{{ .Site.Title }}</h1>
+  <p>{{ .Site.Params.description }}</p>
+  <p>
+    <span class="badge">Arch Linux</span>
+    <span class="badge">niri / Wayland</span>
+    <span class="badge">i3 / X11</span>
+    <span class="badge">archiso</span>
+  </p>
+</section>
+
+<h2>Entradas recientes</h2>
+{{ range first 5 .Site.RegularPages }}
+  <a class="post" href="{{ .RelPermalink }}">
+    <strong>{{ .Title }}</strong>
+    <span class="date"> · {{ .Date.Format "2 de enero de 2006" }}</span>
+  </a>
+{{ else }}
+  <p>Aún no hay entradas. Pronto documentaremos la construcción de las ISOs.</p>
+{{ end }}
+{{ end }}

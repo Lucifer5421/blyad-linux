@@ -22,9 +22,10 @@ en la VM del docente.
 | `dev-setup.sh` modular | ✅ borrador (pacman, grupos) |
 | Configs niri / i3 | ✅ mínimas |
 | `build.sh` | ✅ funcional (`archiso`, requiere el paquete instalado) |
-| ISOs A y B | ✅ perfiles listos para compilar · ⬜ ejecutar `mkarchiso` |
-| Blog Hugo local + `.io` | ⚠️ estructura inicial |
-| README.tex / video | ⚠️ borrador |
+| ISO A (niri) | 🔨 compilándose con `mkarchiso` |
+| ISO B (i3) | ⬜ perfil listo, pendiente de compilar |
+| Blog Hugo local + `.io` | ✅ tema propio y build local verificados · ⚠️ dominio pendiente |
+| README.tex / video | ✅ toolchain local instalada · ⚠️ PDF y video pendientes |
 
 ## Estructura
 
@@ -38,9 +39,25 @@ en la VM del docente.
 ├── config/niri/config.kdl   # Versión A (Wayland)
 ├── config/i3/config         # Versión B (X11)
 ├── iso/                     # perfiles archiso por versión
-├── blog/                    # sitio Hugo
-└── scripts/                 # asistente de primer arranque
+├── blog/                    # sitio Hugo (tema propio, sin dependencias externas)
+├── scripts/                 # asistente de primer arranque
+└── tools/install-dev-tools.sh  # instala Hugo + motor XeTeX (pacman o ~/.local/bin)
 ```
+
+## Herramientas de documentación
+
+Si no tienes sudo sin contraseña, el script instala Hugo y Tectonic (motor XeTeX)
+en `~/.local/bin` sin tocar el sistema:
+
+```sh
+./tools/install-dev-tools.sh
+export PATH="$HOME/.local/bin:$PATH"
+cd blog && hugo --minify                       # sitio público en blog/public
+tectonic -X compile --outdir docs/out README.tex
+```
+
+> En un equipo con sudo, el mismo script instala los paquetes oficiales de Arch:
+> `hugo texlive-xetex texlive-lang-cyrillic texlive-latexextra`.
 
 ## Modelo de trabajo
 

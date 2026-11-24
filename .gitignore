@@ -1,9 +1,12 @@
 iso/work-*/
+iso/pkg-cache/
+blog/.hugo_build.lock
 iso/out/*.iso
 iso/out/*.log
 blog/public/
 blog/resources/
 blog/themes/
+docs/out/
 *.aux
 *.log
 *.out

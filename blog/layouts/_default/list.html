@@ -1,0 +1,10 @@
+{{ define "main" }}
+<h1>{{ .Title }}</h1>
+<p>{{ .Description }}</p>
+{{ range .Pages }}
+  <a class="post" href="{{ .RelPermalink }}">
+    <strong>{{ .Title }}</strong>
+    <span class="date"> · {{ .Date.Format "2 de enero de 2006" }}</span>
+  </a>
+{{ end }}
+{{ end }}

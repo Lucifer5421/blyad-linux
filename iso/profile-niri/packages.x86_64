@@ -3,6 +3,8 @@ base
 base-devel
 linux
 linux-firmware
+syslinux
+mkinitcpio-archiso
 sudo
 archinstall
 

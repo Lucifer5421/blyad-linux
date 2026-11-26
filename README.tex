@@ -37,16 +37,18 @@ Concepto & Mínimo & Recomendado \\
 Arquitectura & x86\_64 (BIOS/UEFI) & x86\_64 con UEFI \\
 CPU & 2 núcleos & 2--4 núcleos \\
 RAM & 2\,GiB & 4\,GiB \\
-Gráficos & 1024$\times$768 VESA/VMSVGA & 1280$\times$800, 3D desactivado \\
+Gráficos & 1024$\times$768 VMSVGA & 1280$\times$800 \\
 Almacenamiento & 8\,GiB (ISO), 20\,GiB (instalado) & 32\,GiB o más \\
 Red & Solo para compilar/descargar & Conexión estable \\
-VirtualBox & VMSVGA, 128\,MiB VRAM & 4096\,MiB RAM, 2 vCPU \\
+VirtualBox & VMSVGA, 128\,MiB VRAM, 3D ON para A & 4096\,MiB RAM, 2 vCPU \\
 \hline
 \end{tabular}
 \end{center}
-La versión~A (niri) necesita DRM funcional; en VirtualBox se desactiva la
-aceleración 3D porque provoca congelamientos. La versión~B (i3) funciona con
-VESA básico: \texttt{Xorg.wrap} corre con derechos de root y \texttt{picom} usa
+La versión~A (niri) necesita un render node DRM: en VirtualBox se activa la
+aceleración 3D; con 3D desactivado no hay salidas y la pantalla queda negra.
+Además se enmascara \texttt{kmsconvt@tty1} y se usa \texttt{agetty} para que
+\texttt{niri --session} tome \texttt{seat0}. La versión~B (i3) funciona con 3D
+desactivado: \texttt{Xorg.wrap} corre con derechos de root y \texttt{picom} usa
 \texttt{xrender}. Para compilar se requieren además 10\,GiB libres en
 \texttt{/var/tmp}.
 
@@ -122,9 +124,10 @@ subdominio del proveedor. El archivo \texttt{web/dbtest.php} verifica PHP~+~Mari
     están integrados en \texttt{dev-setup.sh}.
   \item Semana~3: las dos Live ISOs se construyeron con
     \texttt{livemedia-creator} + kickstart y arrancan directo al WM sin pedir
-    login. Se verificó por SSH que en la versión~A corre \texttt{niri} con
-    socket Wayland, y en la B corren \texttt{Xorg}, \texttt{i3} y
-    \texttt{picom}, ambas en sesión \texttt{seat0} con \texttt{kmscon}.
+    login. Se verificó que en la versión~A \texttt{niri msg outputs} devuelve
+    \texttt{Virtual-1 1280x800} y que se abre una ventana \texttt{kitty} dentro
+    del compositor; en la B corren \texttt{Xorg}, \texttt{i3} y \texttt{picom},
+    comprobado por SSH en sesión \texttt{seat0}.
   \item La versión~B requirió \texttt{/etc/X11/Xwrapper.config}
     (\texttt{allowed\_users=anybody}, \texttt{needs\_root\_rights=yes}) y un
     \texttt{picom.conf} con backend \texttt{xrender}; ambos se inyectan desde
@@ -135,6 +138,12 @@ subdominio del proveedor. El archivo \texttt{web/dbtest.php} verifica PHP~+~Mari
     del sistema y los atajos de niri e i3. Aparece 5\,s antes del WM en la
     consola y una vez por sesión en terminales/SSH; también lo instala
     \texttt{dev-setup.sh}.
+  \item Usuario live: la contraseña \texttt{blyad} se asigna sólo en RAM al
+    arrancar la Live (\texttt{livesys-late.service}); la cuenta de la imagen
+    está bloqueada. Al instalar, Anaconda pide el usuario y la contraseña del
+    descargador, y en el primer arranque se elimina la cuenta live y se
+    desactiva \texttt{sshd}. El sistema instalado no trae credenciales por
+    defecto.
 \end{itemize}
 
 \chapter{Pruebas y contingencia}

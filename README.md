@@ -26,19 +26,22 @@ trabajo ya está instalada y verificada. Detalles en `docs/investigacion.md`.
 | Arquitectura | x86_64 (BIOS o UEFI) | x86_64 con UEFI |
 | CPU | 2 núcleos | 2–4 núcleos |
 | RAM | 2 GB | 4 GB (el build usa 3 GB en la VM constructora) |
-| Gráficos | 1024×768, VESA/VMSVGA | 1280×800 o más; 3D **desactivado** en VirtualBox |
+| Gráficos | 1024×768, VMSVGA | 1280×800 o más |
 | Almacenamiento | 8 GB para la ISO / USB · 20 GB para el sistema instalado | 32 GB o más |
 | Red | Solo para construir/descargar (~1,4 GB de RPMs por ISO) | Conexión estable |
-| VirtualBox | VMSVGA, 128 MB de VRAM, `accelerate3d=off` | 4096 MB RAM, 2 vCPU, IDE DVD |
+| VirtualBox | VMSVGA, 128 MB VRAM, **3D activado para A** | 4096 MB RAM, 2 vCPU, IDE DVD |
 
 Notas:
 
-- La versión **A (niri/Wayland)** necesita un controlador DRM funcional; en
-  VirtualBox se usa VMSVGA sin 3D acelerado (con `accelerate3d=on` la pantalla
-  se congeló durante las pruebas).
-- La versión **B (i3/X11)** funciona incluso con VESA básico: `Xorg.wrap` se
-  ejecuta con derechos de root dentro del Live y `picom` usa el backend
-  `xrender`, sin depender de GPU.
+- La versión **A (niri/Wayland)** necesita un render node DRM. En VirtualBox hay
+  que poner **Controlador gráfico: VMSVGA y Aceleración 3D: ON**; con 3D off
+  `niri` arranca pero no crea salidas (`niri msg outputs` vacío) y la pantalla
+  queda en negro. Con 3D on se verificó `Virtual-1 1280x800` y una ventana
+  `kitty` dibujada dentro de niri.
+- La versión **B (i3/X11)** funciona incluso con 3D desactivado/VESA básico:
+  `Xorg.wrap` corre con derechos de root en el Live y `picom` usa `xrender`.
+- En A se enmascara `kmsconvt@tty1` y se usa `agetty --autologin` para que
+  `niri --session` pueda tomar `seat0` (kmscon retenía el master de DRM).
 - Para **compilar** las ISOs se necesita además `/var/tmp` con al menos 10 GB
   libres, `lorax`, `pykickstart` y el ISO netinst de Fedora 45.
 
@@ -106,8 +109,8 @@ partes** como assets del Release `v1.0` y se listan en el blog
 
 | Versión | Partes | SHA-256 de la ISO completa |
 | --- | --- | --- |
-| A (niri / Wayland) | `BlyadLinux-niri.iso.part00`, `.part01` | `83ecc145524c70fb6ca0d42e6fdc5512ef013cf759404347fd41eb2e8ce3c266` |
-| B (i3 / X11) | `BlyadLinux-i3.iso.part00`, `.part01` | `66c5e535a47e5b18ae0a8ee966eac068cf29a21100285af3ac3acc5a34ae2ddb` |
+| A (niri / Wayland) | `BlyadLinux-niri.iso.part00`, `.part01` | `ec8ff5e59f50b056972e5fb4edecc0f8391eae6b9592624ddb196d63269d52c0` |
+| B (i3 / X11) | `BlyadLinux-i3.iso.part00`, `.part01` | `fdad444822fd1116132dc503e40f2f54936d2a716e8e4767bfb5bcc68f46cfaa` |
 
 Reconstrucción y verificación:
 
@@ -126,8 +129,21 @@ qemu-system-x86_64 -m 4096 -cdrom BlyadLinux-i3.iso -boot d
 ```
 
 En ambas, el arranque entra directo al WM sin pedir login. La verificación se
-hizo en VirtualBox headless consultando los procesos por SSH (`niri` + socket
-Wayland en A; `Xorg` + `i3` + `picom` en B).
+hizo en VirtualBox: en A, `niri msg outputs` devuelve `Virtual-1 1280x800` y se
+abrió una ventana `kitty` dentro del compositor; en B corren `Xorg`, `i3` y
+`picom` (comprobado por SSH).
+
+### Usuario y contraseña (sólo en la Live)
+
+Como en las Live oficiales de Fedora, `blyad` / `blyad` **sólo existe durante la
+sesión Live**: la contraseña se asigna en RAM al arrancar
+(`livesys-late.service`), para poder entrar por SSH y verificar el arranque. En
+la imagen la cuenta queda **bloqueada** (`passwd -l`), sin contraseña guardada.
+
+Al instalar, Anaconda te pide crear **tu usuario y tu contraseña**. En el primer
+arranque del sistema instalado se elimina la cuenta `blyad` si sigue bloqueada y
+se desactiva `sshd`. Por tanto, el sistema instalado **no trae usuario ni
+contraseña por defecto**, igual que cualquier distribución normal.
 
 ## Uso del script modular
 

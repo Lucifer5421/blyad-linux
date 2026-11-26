@@ -28,8 +28,11 @@ NO_VIRT=1 ./build.sh    # si no hay /dev/kvm
 
 Salida: `iso/out/BlyadLinux-niri.iso` e `iso/out/BlyadLinux-i3.iso`.
 
-> Usuario del Live: `blyad`, contraseña `blyad`, miembro de `wheel` (sudo pide
-> contraseña). `root` no tiene contraseña en la ISO, como en las Live oficiales.
+> Usuario del Live: `blyad`, miembro de `wheel`. La contraseña `blyad` es
+> **temporal de la sesión Live**: se asigna en RAM al arrancar, no está guardada
+> en la imagen. `root` no tiene contraseña en la ISO. En el sistema instalado,
+> Anaconda pide tu usuario y contraseña; la cuenta live se elimina y `sshd` se
+> desactiva en el primer arranque.
 
 ## Prueba
 
@@ -40,13 +43,19 @@ qemu-system-x86_64 -m 4096 -cdrom iso/out/BlyadLinux-niri.iso -boot d
 
 ## Verificación de las ISOs terminadas (26/11/2026)
 
-Ambas ISOs se probaron arrancándolas desde DVD virtual en VirtualBox **headless**
-y entrando por SSH (el Live incluye `sshd` y el usuario `blyad`/`blyad`):
+Ambas ISOs se probaron arrancándolas desde DVD virtual en VirtualBox y entrando
+por SSH (el Live incluye `sshd` y una contraseña **temporal** `blyad`/`blyad`
+asignada en RAM por `livesys-late.service`; la imagen guarda la cuenta bloqueada):
 
-- **A — `BlyadLinux-niri.iso`:** sesión `seat0`, `dbus-run-session -- niri`,
-  proceso `niri` y socket `/run/user/1000/wayland-1`. Sin prompt de login.
+- **A — `BlyadLinux-niri.iso`:** sesión `seat0`, `dbus-run-session -- niri
+  --session`, salida `Virtual-1 1280x800` y una ventana `kitty` dibujada dentro
+  del compositor. Sin prompt de login. Requiere VMSVGA con 3D activado en
+  VirtualBox y `agetty` en tty1 (kmscon retenía el master de DRM).
 - **B — `BlyadLinux-i3.iso`:** sesión `seat0`, `kmsconvt@tty1.service` activo,
   `startx → Xorg → i3`, `picom`, `i3bar` e `i3status`. Sin prompt de login.
+
+En el sistema instalado, Anaconda pide usuario/contraseña; un servicio de primer
+arranque elimina la cuenta live si sigue bloqueada y desactiva `sshd`.
 
 La variante B necesitó dos ajustes propios del Live: `/etc/X11/Xwrapper.config`
 con `allowed_users=anybody` y `needs_root_rights=yes` (la sesión kmscon usa

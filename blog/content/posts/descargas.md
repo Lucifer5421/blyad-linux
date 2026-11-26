@@ -50,8 +50,8 @@ sha256sum -c SHA256SUMS    # sobre la ISO ya reensamblada
 
 | ISO completa | SHA-256 |
 | --- | --- |
-| `BlyadLinux-niri.iso` | `83ecc145524c70fb6ca0d42e6fdc5512ef013cf759404347fd41eb2e8ce3c266` |
-| `BlyadLinux-i3.iso` | `66c5e535a47e5b18ae0a8ee966eac068cf29a21100285af3ac3acc5a34ae2ddb` |
+| `BlyadLinux-niri.iso` | `ec8ff5e59f50b056972e5fb4edecc0f8391eae6b9592624ddb196d63269d52c0` |
+| `BlyadLinux-i3.iso` | `fdad444822fd1116132dc503e40f2f54936d2a716e8e4767bfb5bcc68f46cfaa` |
 
 ## Prueba rápida
 
@@ -60,15 +60,22 @@ qemu-system-x86_64 -m 4096 -cdrom BlyadLinux-niri.iso -boot d
 qemu-system-x86_64 -m 4096 -cdrom BlyadLinux-i3.iso -boot d
 ```
 
-El usuario del Live es `blyad` / `blyad` (sudo pide contraseña). `root` no tiene
-contraseña, como en las Live oficiales de Fedora. Tras 5 segundos de pantalla de
-bienvenida aparece directamente niri o i3, sin login.
+Tras 5 segundos de pantalla de bienvenida aparece directamente niri o i3, sin
+login. En cualquier terminal escribe `blyad-welcome` para ver el logo, los datos
+del sistema y los atajos de teclado de ambos Window Managers.
 
-En cualquier terminal escribe `blyad-welcome` para ver el logo, los datos del
-sistema y los atajos de teclado de ambos Window Managers.
+### Usuario y contraseña
+
+`blyad` / `blyad` es una contraseña **temporal de la sesión Live** (se crea en
+RAM al arrancar para permitir la verificación por SSH). La imagen no guarda esa
+contraseña: la cuenta va bloqueada. Al instalar, Anaconda te pide crear tu
+usuario y tu contraseña; en el primer arranque del sistema instalado se elimina
+la cuenta live y se desactiva `sshd`. **No hay credenciales por defecto en el
+sistema instalado.**
 
 ## Requisitos mínimos
 
 x86_64, 2 núcleos, 2 GB de RAM (4 GB recomendados), 1024×768, 8 GB para la ISO
-y 20 GB para el sistema instalado. En VirtualBox usa VMSVGA con 128 MB de VRAM
-y **3D desactivado**; la versión B también funciona con VESA básico.
+y 20 GB para el sistema instalado. En VirtualBox usa VMSVGA con 128 MB de VRAM:
+para la versión A (niri) **activa la aceleración 3D**; sin ella no hay salidas
+DRM y la pantalla queda negra. La versión B (i3) funciona con 3D desactivado.

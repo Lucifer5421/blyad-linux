@@ -31,9 +31,47 @@ HOME_URL="https://otradistromas.io"
 DOCUMENTATION_URL="https://otradistromas.io/blog"
 EOF
 
-# 3) Usuario live y sudo
+# 3) Usuario de la Live (SIN contraseña en la imagen) y sudo.
+# La contraseña temporal sólo se asigna al arrancar la Live (livesys-late).
+# En el sistema instalado, Anaconda crea el usuario y la contraseña del que
+# descarga la ISO; la cuenta live se elimina en el primer arranque.
 useradd -m -u 1000 -G wheel -s /bin/bash blyad 2>/dev/null || true
+passwd -l blyad
+cat > /usr/local/bin/blyad-live-password.sh <<'EOF'
+#!/bin/sh
+# Ejecutado por livesys-late.service: ÚNICAMENTE en sesiones Live.
 echo 'blyad:blyad' | chpasswd
+EOF
+chmod 0755 /usr/local/bin/blyad-live-password.sh
+mkdir -p /etc/systemd/system/livesys-late.service.d
+cat > /etc/systemd/system/livesys-late.service.d/10-blyad-live-password.conf <<'EOF'
+[Service]
+ExecStartPost=/usr/local/bin/blyad-live-password.sh
+EOF
+cat > /usr/local/bin/blyad-firstboot.sh <<'EOF'
+#!/bin/sh
+# Limpieza del sistema instalado: no dejar usuario ni sshd por defecto.
+grep -qw 'rd.live.image' /proc/cmdline && exit 0   # estamos en la Live
+if passwd -S blyad 2>/dev/null | grep -q ' L '; then
+  userdel -r blyad 2>/dev/null || userdel blyad 2>/dev/null || true
+fi
+systemctl disable --now sshd.service 2>/dev/null || true
+systemctl disable blyad-firstboot.service 2>/dev/null || true
+EOF
+chmod 0755 /usr/local/bin/blyad-firstboot.sh
+cat > /etc/systemd/system/blyad-firstboot.service <<'EOF'
+[Unit]
+Description=Quitar el usuario live por defecto en el sistema instalado
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/blyad-firstboot.sh
+
+[Install]
+WantedBy=multi-user.target
+EOF
+systemctl enable blyad-firstboot.service
 cat > /etc/sudoers.d/10-blyad <<'EOF'
 %wheel ALL=(ALL) ALL
 EOF
@@ -46,10 +84,17 @@ cat > /etc/systemd/system/getty@tty1.service.d/autologin.conf <<'EOF'
 ExecStart=
 ExecStart=-/sbin/agetty --autologin blyad --noclear %I $TERM
 EOF
+if [ "__WM__" = niri ]; then
+  # kmscon es cliente de libseat y retiene el master de DRM: niri se quedaría
+  # sin salidas (niri msg outputs vacío, pantalla negra). La Versión A usa la
+  # VT real de agetty y niri --session para tomar seat0 y el render node.
+  systemctl mask kmsconvt@tty1.service
+  systemctl enable getty@tty1.service
+fi
 cat > /etc/skel/.bash_profile <<'EOF'
 # Блядь Linux: entrar directamente al WM en la sesión de consola.
-# Fedora Live usa kmscon en tty1: el shell es pts/0 y XDG_SESSION_TYPE=tty,
-# así que se comprueba la sesión con seat0 en logind (no el nombre del tty).
+# En B (i3) Fedora Live usa kmscon en tty1: el shell es pts/0, así que se
+# comprueba seat0 en logind (no el nombre del tty). En A (niri) se usa agetty.
 WM_VARIANT="__WM__"
 if [ -z "$DISPLAY" ] && { [ -z "$XDG_SESSION_TYPE" ] || [ "$XDG_SESSION_TYPE" = tty ]; } && [ -z "$SSH_CONNECTION" ]; then
   seat="$(loginctl show-session "${XDG_SESSION_ID:-0}" -p Seat --value 2>/dev/null)"
@@ -59,7 +104,8 @@ if [ -z "$DISPLAY" ] && { [ -z "$XDG_SESSION_TYPE" ] || [ "$XDG_SESSION_TYPE" = 
     if [ "$WM_VARIANT" = niri ] && command -v niri >/dev/null 2>&1; then
       export XDG_SESSION_TYPE=wayland
       export XDG_CURRENT_DESKTOP=niri
-      exec dbus-run-session -- niri
+      export NO_AT_BRIDGE=1
+      exec dbus-run-session -- niri --session
     elif [ "$WM_VARIANT" = i3 ] && command -v startx >/dev/null 2>&1 && command -v i3 >/dev/null 2>&1; then
       exec startx /usr/bin/i3 -- :0
     fi
@@ -89,9 +135,10 @@ cat > /etc/motd <<'EOF'
 Блядь Linux — Fedora 45. Escribe `blyad-welcome` para ver los atajos de teclado.
 EOF
 
-# Fedora 45 arranca kmscon (no agetty) en tty1. Autologin para entrar directo
-# al WM sin pedir usuario/contraseña; el .bash_profile detecta seat0 y lanza
-# niri (A) o i3 (B).
+# Fedora 45 arranca kmscon (no agetty) en tty1; en la Versión A se enmascara
+# para que niri pueda tomar la VT/DRM. Autologin para entrar directo al WM sin
+# pedir usuario/contraseña; el .bash_profile detecta seat0 y lanza niri (A) o
+# i3 (B).
 cat > /usr/local/bin/blyad-autologin <<'EOF'
 #!/bin/sh
 exec /bin/login -f blyad

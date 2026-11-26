@@ -108,6 +108,30 @@ los repos oficiales. Se usan `ranger`/`micro`, VSCodium desde su fuente oficial
   `/etc/kmscon/kmscon.conf` con `login=/usr/local/bin/blyad-autologin` para que
   la sesión de consola se abra sola y el `.bash_profile` entre al WM.
 
+### Verificación visual de niri y credenciales (corrección final)
+
+- Comprobar solo los procesos por SSH no basta: `niri` estaba activo con
+  socket Wayland pero **`niri msg outputs` devolvía `{}`** y la captura de
+  pantalla era negra. Causa: `kmscon` es cliente de libseat y conserva el master
+  de DRM (`kmscon ... Display pci-0000:00:02.0[Virtual-1] ... [drm2d]`), además
+  de que `niri` se lanzaba sin `--session` (modo "no main compositor").
+- Corrección en la Versión A: enmascarar `kmsconvt@tty1.service`, usar
+  `agetty --autologin blyad` y ejecutar `dbus-run-session -- niri --session`
+  con `NO_AT_BRIDGE=1` (evita los avisos de `org.a11y.Bus`). En VirtualBox hay
+  que activar **VMSVGA + Aceleración 3D**: con 3D off, `niri` 26.04 rechaza el
+  renderizador software (`software EGL renderers are skipped`) y no crea
+  salidas. Con 3D on se verificó `Virtual-1 1280x800` y se abrió una ventana
+  `kitty` (`niri msg --json windows` → `app_id: kitty`) visible en la captura.
+- Los avisos restantes (`no EDID property`, `vblank throttle`) son artefactos
+  del monitor virtual y no afectan al funcionamiento.
+- Credenciales: como en las Live de Fedora, `blyad`/`blyad` es una contraseña
+  **temporal de la sesión Live**, asignada en RAM por un `ExecStartPost` de
+  `livesys-late.service`. La imagen guarda la cuenta bloqueada (`passwd -l`).
+  `blyad-firstboot.service` elimina esa cuenta (si sigue bloqueada) y desactiva
+  `sshd` en el primer arranque del sistema instalado, donde Anaconda pide al
+  usuario crear la suya. Así el sistema instalado no trae credenciales por
+  defecto.
+
 ## Fuentes
 
 - Documentación oficial de lorax / livemedia-creator:

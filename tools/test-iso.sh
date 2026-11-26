@@ -23,7 +23,7 @@ fi
 command -v qemu-system-x86_64 >/dev/null 2>&1 || { echo "Falta qemu-system-x86_64"; exit 1; }
 
 echo "Probando: $ISO"
-echo "Usuario Live: blyad / blyad (sudo pide contraseña)"
+echo "Usuario Live: blyad / blyad (contraseña temporal de la sesión Live)"
 echo "Cierra la VM para terminar esta prueba."
 exec qemu-system-x86_64 \
   -enable-kvm \

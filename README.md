@@ -52,8 +52,7 @@ trabajo ya está instalada y verificada. Detalles en `docs/investigacion.md`.
 ├── config/i3/config             # Versión B (X11), se inyecta en la ISO
 ├── iso/
 │   ├── kickstart/               # niri.ks, i3.ks y common.ks (Fedora)
-│   ├── profile-*/               # perfiles archiso antiguos (legado, NO se usan)
-│   └── out/                     # ISOs terminadas y logs
+│   └── out/                     # ISOs terminadas, logs y SHA256SUMS
 ├── blog/                        # sitio Hugo (tema propio)
 ├── scripts/first-boot.sh        # asistente de primer arranque
 └── tools/install-dev-tools.sh   # instala Hugo + motor XeTeX (dnf o ~/.local/bin)
@@ -77,17 +76,26 @@ en base64) para que la ISO sea autocontenida y reproducible.
 
 ## Descargas y verificación
 
-Las ISOs terminadas son demasiado grandes para Git, por lo que se publican como
-**assets de un Release** de GitHub y se listan en el blog
+Las ISOs terminadas son demasiado grandes para Git y cada una supera el límite
+de 2 GiB por asset de GitHub Releases, por lo que se publican **divididas en dos
+partes** como assets del Release `v1.0` y se listan en el blog
 (`https://otradistromas.io/posts/descargas/`):
 
-| Versión | Archivo | SHA-256 |
+| Versión | Partes | SHA-256 de la ISO completa |
 | --- | --- | --- |
-| A (niri / Wayland) | `BlyadLinux-niri.iso` | `25ece1a7072513501edd653cccd45e88ba7ee8b6d97ef4ffaf0b59dd98ae9cf0` |
-| B (i3 / X11) | `BlyadLinux-i3.iso` | `51765f5a2c86e8a8ff465bcbd310d905eb3bb0e4bcbe331976c2c8dde1ee546b` |
+| A (niri / Wayland) | `BlyadLinux-niri.iso.part00`, `.part01` | `25ece1a7072513501edd653cccd45e88ba7ee8b6d97ef4ffaf0b59dd98ae9cf0` |
+| B (i3 / X11) | `BlyadLinux-i3.iso.part00`, `.part01` | `51765f5a2c86e8a8ff465bcbd310d905eb3bb0e4bcbe331976c2c8dde1ee546b` |
 
-El fichero `iso/out/SHA256SUMS` (sí versionado) permite verificarlas con
-`sha256sum -c SHA256SUMS`. Para probarlas sin grabar:
+Reconstrucción y verificación:
+
+```bash
+cat BlyadLinux-niri.iso.part0* > BlyadLinux-niri.iso   # o tools/reassemble-iso.sh
+sha256sum -c SHA256SUMS.parts                         # partes descargadas
+sha256sum -c SHA256SUMS                               # ISO reensamblada
+```
+
+Los ficheros `iso/out/SHA256SUMS` e `iso/out/SHA256SUMS.parts` están versionados.
+Para probarlas sin grabar:
 
 ```bash
 qemu-system-x86_64 -m 4096 -cdrom BlyadLinux-niri.iso -boot d

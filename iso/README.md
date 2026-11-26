@@ -56,9 +56,6 @@ el compositor no falle en Fedora 45. Ambos están en `common.ks`.
 
 Los hashes publicados están en `out/SHA256SUMS`.
 
-## Legado (no usado)
-
-Los directorios `profile-niri/` y `profile-i3/` son los antiguos perfiles
-`archiso`/`mkarchiso` de la primera versión del proyecto. Se conservan como
-referencia histórica, pero **no intervienen en la compilación actual**: la base
-es Fedora y el archivo de configuración son los kickstarts de arriba.
+Los antiguos perfiles `archiso`/`mkarchiso` de la primera versión del proyecto
+se eliminaron: **no intervienen en la compilación**. La base es Fedora y la
+configuración son los kickstarts de arriba.

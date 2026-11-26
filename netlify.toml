@@ -1,6 +1,6 @@
 [build]
   base = "blog"
-  publish = "blog/public"
+  publish = "public"
   command = "hugo --minify"
 
 [build.environment]

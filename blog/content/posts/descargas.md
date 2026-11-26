@@ -10,23 +10,45 @@ description: "ISOs Live de Блядь Linux: versión A (niri) y B (i3), con has
 Блядь Linux es una distribución **no independiente** basada en Fedora 45.
 Ambas ediciones arrancan directo al Window Manager, sin pantalla de login.
 
-| Edición | Window Manager | Archivo | Tamaño |
+| Edición | Window Manager | ISO | Partes |
 | --- | --- | --- | --- |
-| A | niri (Wayland) | `BlyadLinux-niri.iso` | 2,2 GB |
-| B | i3 (X11) | `BlyadLinux-i3.iso` | 2,1 GB |
+| A | niri (Wayland) | `BlyadLinux-niri.iso` | `BlyadLinux-niri.iso.part00`, `.part01` |
+| B | i3 (X11) | `BlyadLinux-i3.iso` | `BlyadLinux-i3.iso.part00`, `.part01` |
 
-Descárgalas desde los
+Descarga las partes desde los
 [assets del Release v1.0](https://github.com/Lucifer5421/blyad-linux/releases/tag/v1.0).
 El código fuente está en
 [GitHub](https://github.com/Lucifer5421/blyad-linux).
 
-## Verificación
+> GitHub limita cada asset de un Release a 2 GiB. Las ISOs superan ese límite
+> por poco, por eso se publican divididas en dos partes.
+
+## Reconstruir la ISO
+
+En Linux, con las dos partes en el mismo directorio:
 
 ```sh
-sha256sum -c SHA256SUMS
+cat BlyadLinux-niri.iso.part0* > BlyadLinux-niri.iso
+cat BlyadLinux-i3.iso.part0* > BlyadLinux-i3.iso
 ```
 
-| Archivo | SHA-256 |
+También puedes usar el script del repo:
+
+```sh
+./tools/reassemble-iso.sh BlyadLinux-niri.iso .
+```
+
+## Verificación
+
+El repo incluye `iso/out/SHA256SUMS` (ISOs completas) e
+`iso/out/SHA256SUMS.parts` (partes descargadas). Verifica antes de usar:
+
+```sh
+sha256sum -c SHA256SUMS.parts
+sha256sum -c SHA256SUMS    # sobre la ISO ya reensamblada
+```
+
+| ISO completa | SHA-256 |
 | --- | --- |
 | `BlyadLinux-niri.iso` | `25ece1a7072513501edd653cccd45e88ba7ee8b6d97ef4ffaf0b59dd98ae9cf0` |
 | `BlyadLinux-i3.iso` | `51765f5a2c86e8a8ff465bcbd310d905eb3bb0e4bcbe331976c2c8dde1ee546b` |

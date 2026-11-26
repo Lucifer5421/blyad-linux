@@ -199,7 +199,10 @@ constructora con `livemedia-creator --make-iso --no-virt` y los kickstarts
    `allowed_users=anybody` y `needs_root_rights=yes` (Xorg.wrap queda con
    setuid). Además `picom` necesita `backend = "xrender"` en Fedora 45.
    Ambos ajustes están en el `%post` de `common.ks`.
-5. **AUTENTICIDAD.** `iso/out/SHA256SUMS` contiene los hashes de las dos ISOs
-   terminadas. Las ISOs no se versionan en Git por su tamaño; se publican como
-   assets de un Release de GitHub y se enlazan desde el blog en
-   `otradistromas.io`.
+5. **AUTENTICIDAD Y PUBLICACIÓN.** `iso/out/SHA256SUMS` contiene los hashes de
+   las dos ISOs terminadas y `iso/out/SHA256SUMS.parts` los de las partes
+   publicadas. Cada ISO supera el límite de 2 GiB por asset de GitHub Releases,
+   así que se divide en dos partes con `split -b 1500M` y se reensambla con
+   `tools/reassemble-iso.sh` (o `cat ...part0* > ...iso`). Las ISOs no se
+   versionan en Git por su tamaño; se publican como assets del Release `v1.0` y
+   se enlazan desde el blog en `otradistromas.io`.

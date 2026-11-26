@@ -106,7 +106,9 @@ subdominio del proveedor. El archivo \texttt{web/dbtest.php} verifica PHP~+~Mari
   \item La versión~B requirió \texttt{/etc/X11/Xwrapper.config}
     (\texttt{allowed\_users=anybody}, \texttt{needs\_root\_rights=yes}) y un
     \texttt{picom.conf} con backend \texttt{xrender}; ambos se inyectan desde
-    \texttt{common.ks}. Los hashes están en \texttt{iso/out/SHA256SUMS}.
+    \texttt{common.ks}. Por el límite de 2\,GiB por asset en GitHub Releases,
+    cada ISO se publica en dos partes; los hashes están en
+    \texttt{iso/out/SHA256SUMS} e \texttt{iso/out/SHA256SUMS.parts}.
 \end{itemize}
 
 \chapter{Pruebas y contingencia}

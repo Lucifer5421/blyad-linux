@@ -154,7 +154,8 @@ build_iso() {
 
   result="$(find "$resultdir" -type f -name '*.iso' -print -quit)"
   [[ -n "$result" ]] || die "livemedia-creator no produjo ISO para $variant"
-  cp -f "$result" "$OUT_DIR/BlyadLinux-$variant.iso"
+  # cp puede fallar con EXDEV al copiar desde /var/tmp a vboxsf; cat siempre funciona.
+  cat "$result" > "$OUT_DIR/BlyadLinux-$variant.iso"
   log "Generada: $OUT_DIR/BlyadLinux-$variant.iso"
 }
 

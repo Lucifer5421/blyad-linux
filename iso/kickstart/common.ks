@@ -76,6 +76,23 @@ cat > /etc/kmscon/kmscon.conf <<'EOF'
 login=/usr/local/bin/blyad-autologin
 EOF
 
+# La sesión kmscon (--no-switchvt) no recibe una VT propia, así que Xorg
+# no puede abrir /dev/tty0 como usuario. En la Live se permite Xorg.wrap
+# con derechos de root; es el comportamiento habitual de las imágenes Live.
+mkdir -p /etc/X11
+cat > /etc/X11/Xwrapper.config <<'EOF'
+allowed_users=anybody
+needs_root_rights=yes
+EOF
+chmod 4755 /usr/libexec/Xorg.wrap 2>/dev/null || true
+
+# picom necesita backend explícito en Fedora 45 (xrender funciona sin GPU).
+install -d -m 0755 -o blyad -g blyad /home/blyad/.config/picom
+cat > /home/blyad/.config/picom/picom.conf <<'EOF'
+backend = "xrender";
+EOF
+chown blyad:blyad /home/blyad/.config/picom/picom.conf
+
 install -d -m 0755 -o blyad -g blyad /home/blyad/.config/niri /home/blyad/.config/i3
 install -m 0644 -o blyad -g blyad /usr/local/share/blyad-linux/config/niri/config.kdl /home/blyad/.config/niri/config.kdl
 install -m 0644 -o blyad -g blyad /usr/local/share/blyad-linux/config/i3/config /home/blyad/.config/i3/config

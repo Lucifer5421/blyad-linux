@@ -152,6 +152,49 @@ setup_wm() {
   esac
 }
 
+setup_welcome() {
+  if (( DRY_RUN )); then
+    log "dry-run: instalar pantalla de bienvenida (blyad-welcome)"
+    return
+  fi
+
+  local src="" d target_home
+  for d in "$ROOT_DIR/tools" "/usr/local/share/blyad-linux/tools" "/opt/blyad-linux/tools"; do
+    [[ -f "$d/blyad-welcome.sh" ]] && { src="$d/blyad-welcome.sh"; break; }
+  done
+  if [[ -n "$src" ]]; then
+    install -m 0755 "$src" /usr/local/bin/blyad-welcome
+  elif [[ ! -x /usr/local/bin/blyad-welcome ]]; then
+    log "No encontré blyad-welcome.sh; se omite la bienvenida"
+    return
+  fi
+
+  local hook='
+# Блядь Linux: bienvenida y atajos de teclado (una vez por sesión de terminal).
+case $- in
+  *i*)
+    if [ -z "$DISPLAY" ] && [ -z "$WAYLAND_DISPLAY" ] && [ -z "${BLYAD_WELCOME_SHOWN:-}" ]; then
+      command -v blyad-welcome >/dev/null 2>&1 && blyad-welcome
+    fi
+    ;;
+esac
+'
+  touch /etc/skel/.bashrc
+  grep -q 'blyad-welcome' /etc/skel/.bashrc 2>/dev/null || printf '%s\n' "$hook" >> /etc/skel/.bashrc
+
+  target_home="${SUDO_USER:+$(getent passwd "$SUDO_USER" | cut -d: -f6)}"
+  [[ -n "$target_home" && -d "$target_home" ]] || target_home="$HOME"
+  if [[ -d "$target_home" ]]; then
+    touch "$target_home/.bashrc"
+    grep -q 'blyad-welcome' "$target_home/.bashrc" 2>/dev/null || printf '%s\n' "$hook" >> "$target_home/.bashrc"
+  fi
+
+  cat > /etc/motd <<'EOF'
+Блядь Linux — Fedora 45. Escribe `blyad-welcome` para ver los atajos de teclado.
+EOF
+  log "Bienvenida de terminal instalada (blyad-welcome)"
+}
+
 usage() {
   cat <<'EOF'
 Uso: ./dev-setup.sh [opciones]
@@ -194,4 +237,5 @@ case "$GROUP" in
 esac
 
 setup_wm
+setup_welcome
 log "Listo. Reinicia la sesión gráfica para aplicar los cambios."

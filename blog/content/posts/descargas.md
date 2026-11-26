@@ -61,5 +61,14 @@ qemu-system-x86_64 -m 4096 -cdrom BlyadLinux-i3.iso -boot d
 ```
 
 El usuario del Live es `blyad` / `blyad` (sudo pide contraseña). `root` no tiene
-contraseña, como en las Live oficiales de Fedora. Tras el arranque aparece
-directamente niri o i3.
+contraseña, como en las Live oficiales de Fedora. Tras 5 segundos de pantalla de
+bienvenida aparece directamente niri o i3, sin login.
+
+En cualquier terminal escribe `blyad-welcome` para ver el logo, los datos del
+sistema y los atajos de teclado de ambos Window Managers.
+
+## Requisitos mínimos
+
+x86_64, 2 núcleos, 2 GB de RAM (4 GB recomendados), 1024×768, 8 GB para la ISO
+y 20 GB para el sistema instalado. En VirtualBox usa VMSVGA con 128 MB de VRAM
+y **3D desactivado**; la versión B también funciona con VESA básico.

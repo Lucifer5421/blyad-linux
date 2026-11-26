@@ -19,6 +19,29 @@ descarta Arch porque está prohibido para esta práctica; Fedora tiene `dnf`,
 `lorax`/`livemedia-creator`, kickstart y Anaconda en repos oficiales, y la VM de
 trabajo ya está instalada y verificada. Detalles en `docs/investigacion.md`.
 
+## Requisitos mínimos
+
+| Concepto | Mínimo | Recomendado |
+| --- | --- | --- |
+| Arquitectura | x86_64 (BIOS o UEFI) | x86_64 con UEFI |
+| CPU | 2 núcleos | 2–4 núcleos |
+| RAM | 2 GB | 4 GB (el build usa 3 GB en la VM constructora) |
+| Gráficos | 1024×768, VESA/VMSVGA | 1280×800 o más; 3D **desactivado** en VirtualBox |
+| Almacenamiento | 8 GB para la ISO / USB · 20 GB para el sistema instalado | 32 GB o más |
+| Red | Solo para construir/descargar (~1,4 GB de RPMs por ISO) | Conexión estable |
+| VirtualBox | VMSVGA, 128 MB de VRAM, `accelerate3d=off` | 4096 MB RAM, 2 vCPU, IDE DVD |
+
+Notas:
+
+- La versión **A (niri/Wayland)** necesita un controlador DRM funcional; en
+  VirtualBox se usa VMSVGA sin 3D acelerado (con `accelerate3d=on` la pantalla
+  se congeló durante las pruebas).
+- La versión **B (i3/X11)** funciona incluso con VESA básico: `Xorg.wrap` se
+  ejecuta con derechos de root dentro del Live y `picom` usa el backend
+  `xrender`, sin depender de GPU.
+- Para **compilar** las ISOs se necesita además `/var/tmp` con al menos 10 GB
+  libres, `lorax`, `pykickstart` y el ISO netinst de Fedora 45.
+
 ## Estado actual
 
 | Entregable | Estado |
@@ -119,6 +142,21 @@ Grupos: `web`, `editors`, `services`, `full`. Diferencias respecto a la versión
 Arch: `dnf` en vez de `pacman`, `mariadb-server`/`postgresql-server`,
 `php-mysqlnd`/`php-pgsql`, `nodejs-npm`, `vim-enhanced`, `ranger` en vez de
 `yazi` (no está en Fedora 45) y **Podman** en vez de Docker.
+
+## Bienvenida en terminal
+
+Al arrancar en consola se muestra durante 5 segundos una pantalla de bienvenida
+y luego entra el WM (sin pedir login). En una terminal ya iniciada —también por
+SSH— se muestra una vez por sesión con los atajos de niri e i3. Para volver a
+verla:
+
+```bash
+blyad-welcome
+```
+
+El script se instala en `/usr/local/bin/blyad-welcome` desde
+`tools/blyad-welcome.sh`; `dev-setup.sh` también lo instala y añade el gancho a
+`.bashrc`, `/etc/skel/.bashrc` y `/etc/motd`.
 
 ## Herramientas de documentación
 

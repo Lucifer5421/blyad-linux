@@ -61,6 +61,7 @@ done
 [[ -f "$ROOT_DIR/config/niri/config.kdl" ]] || die "Falta config/niri/config.kdl"
 [[ -f "$ROOT_DIR/config/i3/config" ]] || die "Falta config/i3/config"
 [[ -f "$ROOT_DIR/web/dbtest.php" ]] || die "Falta web/dbtest.php"
+[[ -f "$ROOT_DIR/tools/blyad-welcome.sh" ]] || die "Falta tools/blyad-welcome.sh"
 
 find_boot_iso() {
   [[ -n "$BOOT_ISO" && -f "$BOOT_ISO" ]] && { echo "$BOOT_ISO"; return; }
@@ -86,6 +87,7 @@ generate_kickstart() {
     -e "s|__NIRI_CONFIG_B64__|$(b64 "$ROOT_DIR/config/niri/config.kdl")|g" \
     -e "s|__I3_CONFIG_B64__|$(b64 "$ROOT_DIR/config/i3/config")|g" \
     -e "s|__DBTEST_B64__|$(b64 "$ROOT_DIR/web/dbtest.php")|g" \
+    -e "s|__WELCOME_B64__|$(b64 "$ROOT_DIR/tools/blyad-welcome.sh")|g" \
     -e "s|__WM__|$variant|g" \
     "$KS_DIR/common.ks" > "$common_out"
   cat "$KS_DIR/$variant.ks" "$common_out" > "$full"

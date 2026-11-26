@@ -13,7 +13,9 @@ echo '__DEV_SETUP_B64__' | base64 -d > /usr/local/bin/dev-setup.sh
 echo '__NIRI_CONFIG_B64__' | base64 -d > /usr/local/share/blyad-linux/config/niri/config.kdl
 echo '__I3_CONFIG_B64__' | base64 -d > /usr/local/share/blyad-linux/config/i3/config
 echo '__DBTEST_B64__' | base64 -d > /usr/local/share/blyad-linux/web/dbtest.php
+echo '__WELCOME_B64__' | base64 -d > /usr/local/bin/blyad-welcome
 chmod 0755 /usr/local/bin/dev-setup.sh
+chmod 0755 /usr/local/bin/blyad-welcome
 chmod 0644 /usr/local/share/blyad-linux/config/niri/config.kdl
 chmod 0644 /usr/local/share/blyad-linux/config/i3/config
 chmod 0644 /usr/local/share/blyad-linux/web/dbtest.php
@@ -52,6 +54,8 @@ WM_VARIANT="__WM__"
 if [ -z "$DISPLAY" ] && { [ -z "$XDG_SESSION_TYPE" ] || [ "$XDG_SESSION_TYPE" = tty ]; } && [ -z "$SSH_CONNECTION" ]; then
   seat="$(loginctl show-session "${XDG_SESSION_ID:-0}" -p Seat --value 2>/dev/null)"
   if [ "$seat" = "seat0" ]; then
+    # Bienvenida de 5 s en la consola; no pide usuario ni contraseña.
+    command -v blyad-welcome >/dev/null 2>&1 && blyad-welcome --brief
     if [ "$WM_VARIANT" = niri ] && command -v niri >/dev/null 2>&1; then
       export XDG_SESSION_TYPE=wayland
       export XDG_CURRENT_DESKTOP=niri
@@ -61,8 +65,29 @@ if [ -z "$DISPLAY" ] && { [ -z "$XDG_SESSION_TYPE" ] || [ "$XDG_SESSION_TYPE" = 
     fi
   fi
 fi
+# Si no se ejecutó el WM (SSH u otra terminal), cargar .bashrc.
+[ -f "$HOME/.bashrc" ] && . "$HOME/.bashrc"
 EOF
 install -m 0644 -o blyad -g blyad /etc/skel/.bash_profile /home/blyad/.bash_profile
+
+# Bienvenida también en shells interactivos que no lanzan WM (SSH, tty sin seat0).
+cat >> /etc/skel/.bashrc <<'EOF'
+
+# Блядь Linux: pantalla de bienvenida y atajos de teclado (una vez por sesión).
+case $- in
+  *i*)
+    if [ -z "$DISPLAY" ] && [ -z "$WAYLAND_DISPLAY" ] && [ -z "${BLYAD_WELCOME_SHOWN:-}" ]; then
+      command -v blyad-welcome >/dev/null 2>&1 && blyad-welcome
+    fi
+    ;;
+esac
+EOF
+install -m 0644 -o blyad -g blyad /etc/skel/.bashrc /home/blyad/.bashrc
+
+# Mensaje del día para accesos por SSH/consola.
+cat > /etc/motd <<'EOF'
+Блядь Linux — Fedora 45. Escribe `blyad-welcome` para ver los atajos de teclado.
+EOF
 
 # Fedora 45 arranca kmscon (no agetty) en tty1. Autologin para entrar directo
 # al WM sin pedir usuario/contraseña; el .bash_profile detecta seat0 y lanza

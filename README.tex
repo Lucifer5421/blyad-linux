@@ -28,6 +28,28 @@ Versión~A con niri (Wayland) y Versión~B con i3 (X11). Se eligió Fedora porqu
 Arch Linux está prohibido en la práctica y Fedora dispone de \texttt{dnf},
 \texttt{lorax} y kickstart en repositorios oficiales.
 
+\section{Requisitos mínimos}
+\begin{center}
+\begin{tabular}{lll}
+\hline
+Concepto & Mínimo & Recomendado \\
+\hline
+Arquitectura & x86\_64 (BIOS/UEFI) & x86\_64 con UEFI \\
+CPU & 2 núcleos & 2--4 núcleos \\
+RAM & 2\,GiB & 4\,GiB \\
+Gráficos & 1024$\times$768 VESA/VMSVGA & 1280$\times$800, 3D desactivado \\
+Almacenamiento & 8\,GiB (ISO), 20\,GiB (instalado) & 32\,GiB o más \\
+Red & Solo para compilar/descargar & Conexión estable \\
+VirtualBox & VMSVGA, 128\,MiB VRAM & 4096\,MiB RAM, 2 vCPU \\
+\hline
+\end{tabular}
+\end{center}
+La versión~A (niri) necesita DRM funcional; en VirtualBox se desactiva la
+aceleración 3D porque provoca congelamientos. La versión~B (i3) funciona con
+VESA básico: \texttt{Xorg.wrap} corre con derechos de root y \texttt{picom} usa
+\texttt{xrender}. Para compilar se requieren además 10\,GiB libres en
+\texttt{/var/tmp}.
+
 \chapter{Arquitectura}
 \begin{description}
   \item[Base] Fedora~45; construcción con \texttt{livemedia-creator} (paquete
@@ -109,6 +131,10 @@ subdominio del proveedor. El archivo \texttt{web/dbtest.php} verifica PHP~+~Mari
     \texttt{common.ks}. Por el límite de 2\,GiB por asset en GitHub Releases,
     cada ISO se publica en dos partes; los hashes están en
     \texttt{iso/out/SHA256SUMS} e \texttt{iso/out/SHA256SUMS.parts}.
+  \item Bienvenida de terminal: \texttt{blyad-welcome} muestra el logo, datos
+    del sistema y los atajos de niri e i3. Aparece 5\,s antes del WM en la
+    consola y una vez por sesión en terminales/SSH; también lo instala
+    \texttt{dev-setup.sh}.
 \end{itemize}
 
 \chapter{Pruebas y contingencia}

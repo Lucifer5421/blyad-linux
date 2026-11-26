@@ -9,7 +9,7 @@ repo --name="fedora-updates" --baseurl="https://dl.fedoraproject.org/pub/fedora/
 network --bootproto=dhcp --device=link --activate
 selinux --enforcing
 firewall --enabled --service=ssh,http,https
-services --enabled="NetworkManager,livesys,livesys-late,nginx,php-fpm,mariadb,postgresql"
+services --enabled="NetworkManager,livesys,livesys-late,sshd,nginx,php-fpm,mariadb,postgresql"
 rootpw --plaintext blyad
 bootloader --location=none
 clearpart --all --initlabel

@@ -1,10 +1,10 @@
-baseURL = "https://blyad-linux.netlify.app/"
+baseURL = "https://otradistromas.io/"
 locale = "es-ES"
 title = "Блядь Linux"
 enableRobotsTXT = true
 
 [params]
-  description = "Tu entorno, igual en todas partes — distro Arch + niri/i3"
+  description = "Tu entorno, igual en todas partes — distro Fedora + niri/i3"
   author = "Блядь Linux"
 
 [[menu.main]]

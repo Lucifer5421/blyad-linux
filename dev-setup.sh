@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Блядь Linux - instalación modular del entorno (base Arch Linux).
+# Блядь Linux - instalación modular del entorno (base Fedora Linux).
 # Uso: ./dev-setup.sh --group web|editors|services|full [--wm niri|i3] [--dry-run]
 set -euo pipefail
 
@@ -12,17 +12,16 @@ log() { printf '\033[1;34m[блядь]\033[0m %s\n' "$*"; }
 die() { printf '\033[1;31m[блядь] ERROR:\033[0m %s\n' "$*" >&2; exit 1; }
 
 detect_base() {
-  if [[ -f /etc/arch-release ]]; then echo arch
-  elif [[ -f /etc/debian_version ]]; then echo debian
-  elif [[ -f /etc/fedora-release ]]; then echo fedora
+  if [[ -f /etc/fedora-release ]]; then echo fedora
+  elif [[ -f /etc/arch-release ]]; then echo arch
   else echo unknown; fi
 }
 
 require_root() { [[ $EUID -eq 0 ]] || die "Ejecuta con sudo/root para instalar paquetes."; }
 
 install_pkgs() {
-  if (( DRY_RUN )); then log "dry-run: pacman -S --needed $*"; return; fi
-  pacman -Syu --noconfirm --needed "$@"
+  if (( DRY_RUN )); then log "dry-run: dnf -y install $*"; return; fi
+  dnf -y install "$@"
 }
 
 enable_services() {
@@ -30,50 +29,123 @@ enable_services() {
   systemctl enable --now "$@" 2>/dev/null || true
 }
 
+config_dir() {
+  local d
+  for d in "$ROOT_DIR/config" "/usr/local/share/blyad-linux/config" "/opt/blyad-linux/config"; do
+    [[ -d "$d" ]] && { echo "$d"; return; }
+  done
+  die "No encuentro los dotfiles (config/). Copia el repo o usa la versión instalada en /usr/local/share/blyad-linux/config."
+}
+
+web_dir() {
+  local d
+  for d in "$ROOT_DIR/web" "/usr/local/share/blyad-linux/web" "/opt/blyad-linux/web"; do
+    [[ -d "$d" ]] && { echo "$d"; return; }
+  done
+  echo ""
+}
+
+php_myadmin_nginx() {
+  if (( DRY_RUN )); then log "dry-run: configurar phpMyAdmin en nginx"; return; fi
+  mkdir -p /etc/nginx/default.d
+  cat > /etc/nginx/default.d/phpmyadmin.conf <<'EOF'
+location /phpmyadmin {
+    alias /usr/share/phpMyAdmin/;
+    index index.php;
+    location ~ \.php$ {
+        fastcgi_pass unix:/run/php-fpm/www.sock;
+        fastcgi_index index.php;
+        fastcgi_param SCRIPT_FILENAME $request_filename;
+        include /etc/nginx/fastcgi_params;
+    }
+}
+EOF
+  systemctl reload nginx 2>/dev/null || true
+}
+
+config_db_access() {
+  # PHP-FPM necesita permiso SELinux para conectarse a los puertos de BD.
+  command -v setsebool >/dev/null 2>&1 && setsebool -P httpd_can_network_connect_db on
+
+  # Fedora inicializa pg_hba.conf con 'ident' en TCP; PHP usa contraseña.
+  if [[ -f /var/lib/pgsql/data/pg_hba.conf ]]; then
+    sed -i 's/^host\(.*\)ident$/host\1scram-sha-256/' /var/lib/pgsql/data/pg_hba.conf
+    systemctl reload postgresql 2>/dev/null || true
+  fi
+
+  # Usuario/Base de datos de prueba para el stack (dbtest.php).
+  mariadb -e "CREATE DATABASE IF NOT EXISTS blyad;" >/dev/null 2>&1 || true
+  mariadb -e "CREATE USER IF NOT EXISTS 'blyad'@'localhost' IDENTIFIED BY 'blyad';" >/dev/null 2>&1 || true
+  mariadb -e "GRANT ALL PRIVILEGES ON *.* TO 'blyad'@'localhost'; FLUSH PRIVILEGES;" >/dev/null 2>&1 || true
+  if ! sudo -u postgres psql -tAc "SELECT 1 FROM pg_roles WHERE rolname='blyad'" 2>/dev/null | grep -q 1; then
+    sudo -u postgres psql -c "CREATE USER blyad WITH PASSWORD 'blyad';" >/dev/null 2>&1 || true
+  fi
+  if ! sudo -u postgres psql -tAc "SELECT 1 FROM pg_database WHERE datname='blyad'" 2>/dev/null | grep -q 1; then
+    sudo -u postgres createdb -O blyad blyad >/dev/null 2>&1 || true
+  fi
+}
+
 group_web() {
   log "Grupo web: Nginx + PHP 8.x + MariaDB + PostgreSQL + phpMyAdmin"
-  install_pkgs nginx php php-fpm php-apache phpmyadmin mariadb postgresql nodejs npm composer
+  install_pkgs nginx php php-fpm php-mysqlnd php-pgsql phpMyAdmin \
+    mariadb-server postgresql-server nodejs nodejs-npm composer
   if (( DRY_RUN )); then
-    log "dry-run: mariadb-install-db / initdb (solo la primera vez)"
+    log "dry-run: mariadb-install-db / postgresql-setup --initdb (solo la primera vez)"
   else
-    [[ -d /var/lib/mysql/mysql ]] || mariadb-install-db --user=mysql --basedir=/usr --datadir=/var/lib/mysql >/dev/null
-    [[ -d /var/lib/postgres/data/PG_VERSION ]] || \
-      su - postgres -c 'initdb -D /var/lib/postgres/data --locale=en_US.UTF-8' >/dev/null
+    [[ -d /var/lib/mysql/mysql ]] || mariadb-install-db --user=mysql --datadir=/var/lib/mysql >/dev/null
+    [[ -f /var/lib/pgsql/data/PG_VERSION ]] || postgresql-setup --initdb >/dev/null
+    php_myadmin_nginx
+    config_db_access
+    local WEBDIR
+    WEBDIR="$(web_dir)"
+    if [[ -n "$WEBDIR" && -f "$WEBDIR/dbtest.php" ]]; then
+      install -m 0644 "$WEBDIR/dbtest.php" /usr/share/nginx/html/dbtest.php
+    fi
   fi
   enable_services nginx php-fpm mariadb postgresql
   log "phpMyAdmin: http://localhost/phpmyadmin"
 }
 
 group_editors() {
-  log "Grupo editors: Vim, Neovim, VSCodium, TUI y agente CLI"
-  install_pkgs vim neovim lazygit btop yazi
+  log "Grupo editors: Vim, Neovim, TUI y agente CLI"
+  install_pkgs vim-enhanced neovim lazygit btop ranger micro
   if (( DRY_RUN )); then
-    log "dry-run: npm install -g pnpm; instalar VSCodium y OpenCode desde fuentes oficiales"
+    log "dry-run: npm install -g pnpm; VSCodium/OpenCode según fuente oficial"
   else
     npm install -g pnpm >/dev/null 2>&1 || true
-    # VSCodium: paquete vscodium desde AUR o repo oficial; OpenCode: ver docs del proyecto.
+    log "VSCodium no está en los repos de Fedora: instalar desde https://vscodium.com si se desea."
+    log "OpenCode: instalar desde https://opencode.ai (script oficial) si se desea."
   fi
 }
 
 group_services() {
-  log "Grupo services: SSH, FTP, Git, Docker"
-  install_pkgs git openssh vsftpd docker
-  enable_services sshd.service vsftpd.service docker.service
+  log "Grupo services: SSH, FTP, Git y contenedores (Podman)"
+  install_pkgs git openssh-server vsftpd podman
+  enable_services sshd vsftpd
+  log "Fedora usa Podman en lugar de Docker; 'podman' es compatible con la sintaxis de docker."
 }
 
 setup_wm() {
+  local CFG
   case "$WM" in
     niri)
       log "Configurando niri (Wayland, Versión A)"
-      install_pkgs niri waybar fuzzel kitty
-      mkdir -p "$HOME/.config/niri"
-      cp "$ROOT_DIR/config/niri/config.kdl" "$HOME/.config/niri/config.kdl"
+      install_pkgs niri waybar fuzzel kitty dbus-broker \
+        xdg-desktop-portal xdg-desktop-portal-gtk xdg-desktop-portal-wlr \
+        pipewire wireplumber google-noto-sans-fonts dejavu-sans-fonts
+      (( DRY_RUN )) && return
+      CFG="$(config_dir)"
+      install -d -m 0755 "$HOME/.config/niri"
+      install -m 0644 "$CFG/niri/config.kdl" "$HOME/.config/niri/config.kdl"
       ;;
     i3)
       log "Configurando i3 (X11, Versión B)"
-      install_pkgs i3-wm i3status dmenu picom kitty
-      mkdir -p "$HOME/.config/i3"
-      cp "$ROOT_DIR/config/i3/config" "$HOME/.config/i3/config"
+      install_pkgs i3 i3status dmenu picom kitty xorg-x11-xinit \
+        pipewire wireplumber google-noto-sans-fonts dejavu-sans-fonts
+      (( DRY_RUN )) && return
+      CFG="$(config_dir)"
+      install -d -m 0755 "$HOME/.config/i3"
+      install -m 0644 "$CFG/i3/config" "$HOME/.config/i3/config"
       ;;
     "") log "Sin WM seleccionado (usa --wm niri|i3)" ;;
     *) die "WM desconocido: $WM" ;;
@@ -84,13 +156,15 @@ usage() {
   cat <<'EOF'
 Uso: ./dev-setup.sh [opciones]
 
-  --group web       Stack web y bases de datos
+  --group web       Stack web y bases de datos (dnf)
   --group editors   Editores, herramientas TUI y agente CLI
-  --group services  SSH, FTP, Git, Docker
+  --group services  SSH, FTP, Git, Podman
   --group full      Todos los grupos anteriores
   --wm niri|i3      Configura el Window Manager (A: niri, B: i3)
   --dry-run         Muestra qué haría sin instalar nada
   --help            Muestra esta ayuda
+
+Requiere Fedora 45. Paquetes verificados en los repos oficiales de Fedora 45.
 EOF
 }
 
@@ -105,7 +179,7 @@ while [[ $# -gt 0 ]]; do
 done
 
 BASE="$(detect_base)"
-[[ "$BASE" == "arch" ]] || die "Esta versión del script está diseñada para Arch Linux (detectado: $BASE)."
+[[ "$BASE" == "fedora" ]] || die "Esta versión usa dnf y es solo para Fedora (detectado: $BASE). La versión para Arch quedó en el historial de git."
 log "Base: $BASE | grupo: ${GROUP:-ninguno} | WM: ${WM:-ninguno}"
 
 if (( ! DRY_RUN )); then require_root; fi

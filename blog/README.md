@@ -27,5 +27,6 @@ hugo --minify --baseURL http://localhost/blog/ --destination public
 3. Publica `public/` y configura el dominio `.io` (o el subdominio del proveedor
    como contingencia, permitido por la rúbrica).
 
-`hugo.toml` ya trae `baseURL = "https://blyad-linux.netlify.app/"` como
-contingencia; cambia ese valor por tu dominio `.io` cuando lo tengas.
+`hugo.toml` trae `baseURL = "https://otradistromas.io/"` (dominio confirmado por
+el estudiante). Si el DNS falla, se permite publicar en el subdominio del
+proveedor y ajustar temporalmente `baseURL`, tal como admite la rúbrica.

@@ -1,4 +1,5 @@
 iso/work-*/
+iso/build/
 iso/pkg-cache/
 blog/.hugo_build.lock
 iso/out/*.iso

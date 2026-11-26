@@ -1,4 +1,4 @@
-# Блядь Linux - i3 (Versión B / X11). Paquete: i3-wm
+# Блядь Linux - i3 (Versión B / X11). Paquete en Fedora: i3
 set $mod Mod4
 set $term kitty
 set $menu dmenu_run

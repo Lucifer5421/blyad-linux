@@ -20,59 +20,91 @@
 \tableofcontents
 
 \chapter{Introducción}
-Блядь Linux es una distribución \emph{no independiente} basada en Arch Linux.
+Блядь Linux es una distribución \emph{no independiente} basada en Fedora~45.
 No construye un kernel propio: parte de una base reconocida y añade identidad,
 automatización y un entorno de desarrollo web completo mediante scripts y
 dotfiles. El producto son dos imágenes ISO híbridas (Live e instalables):
-Versión~A con niri (Wayland) y Versión~B con i3 (X11).
+Versión~A con niri (Wayland) y Versión~B con i3 (X11). Se eligió Fedora porque
+Arch Linux está prohibido en la práctica y Fedora dispone de \texttt{dnf},
+\texttt{lorax} y kickstart en repositorios oficiales.
 
 \chapter{Arquitectura}
 \begin{description}
-  \item[Base] Arch Linux; herramienta de construcción \texttt{archiso};
-    instalador \texttt{archinstall}.
-  \item[Stack web] Nginx + PHP~8.x (mysql, pgsql, curl, gd, mbstring, xml),
+  \item[Base] Fedora~45; construcción con \texttt{livemedia-creator} (paquete
+    \texttt{lorax}); instalador \texttt{Anaconda} incluido en la propia ISO Live.
+  \item[Stack web] Nginx + PHP~8.5 (\texttt{php-mysqlnd}, \texttt{php-pgsql}),
     MariaDB y PostgreSQL activos, phpMyAdmin en \texttt{localhost/phpmyadmin}.
-  \item[Runtimes] Node.js con npm/pnpm y Composer.
-  \item[Servicios] OpenSSH, FTP, Docker, Git.
-  \item[Editores] Vim, Neovim, VSCodium; TUI: LazyGit, Btop, Yazi.
-  \item[IA] Agente OpenCode accesible por atajo de teclado.
+  \item[Runtimes] Node.js con \texttt{nodejs-npm}/pnpm y Composer.
+  \item[Servicios] OpenSSH, FTP, Git y Podman (reemplazo nativo de Docker en Fedora).
+  \item[Editores] Vim, Neovim, Micro; TUI: LazyGit, Btop, Ranger.
+  \item[IA] Agente OpenCode accesible según las instrucciones del proyecto.
 \end{description}
 
 \chapter{Reproducción desde cero}
 \begin{enumerate}
-  \item Instalar dependencias del host:
+  \item En la VM Fedora~45, instalar dependencias del host:
     \begin{lstlisting}
-sudo pacman -S archiso archinstall hugo texlive-xetex texlive-lang-cyrillic
+sudo dnf -y install lorax pykickstart anaconda-tui qemu-kvm
     \end{lstlisting}
+  \item Descargar el ISO de instalación \texttt{Fedora-Everything-netinst-x86\_64-45-1.4.iso}.
   \item Clonar el repositorio y situarse en la raíz.
   \item Compilar ambas ISOs:
     \begin{lstlisting}
 ./build.sh
     \end{lstlisting}
+    Si no hay \texttt{/dev/kvm}: \texttt{NO\_VIRT=1 ./build.sh}.
   \item Verificar en QEMU/KVM:
     \begin{lstlisting}
 qemu-system-x86_64 -m 2048 -cdrom iso/out/BlyadLinux-niri.iso -boot d
     \end{lstlisting}
 \end{enumerate}
 
+Cada kickstart (\texttt{iso/kickstart/niri.ks} e \texttt{i3.ks}) describe los
+paquetes y \texttt{common.ks} contiene la personalización: inyección de
+\texttt{dev-setup.sh} y dotfiles en base64, usuario \texttt{blyad}, autologin,
+phpMyAdmin con nginx+php-fpm y limpieza de imagen Live. \texttt{build.sh}
+concatena y aplana los archivos con \texttt{ksflatten} antes de llamar a
+\texttt{livemedia-creator}.
+
 \chapter{Instalación y uso del script modular}
 Tras arrancar la ISO, configurar el entorno con:
 \begin{lstlisting}
-sudo ./dev-setup.sh --group full --wm niri
-sudo ./dev-setup.sh --group web --dry-run
+sudo /usr/local/bin/dev-setup.sh --group full --wm niri
+sudo /usr/local/bin/dev-setup.sh --group web --dry-run
     \end{lstlisting}
 Grupos disponibles: \texttt{web}, \texttt{editors}, \texttt{services},
-\texttt{full}.
+\texttt{full}. El script exige Fedora y usa \texttt{dnf -y install}; rechaza
+explícitamente una base Arch.
 
 \chapter{Blog dual}
 El blog local se sirve en \texttt{http://localhost/blog} mediante Nginx.
 El blog público se publica con Hugo en GitHub Pages/Netlify y se vincula al
-dominio \texttt{.io}. Si el DNS falla, se acepta el subdominio del proveedor.
+dominio \texttt{otradistromas.io}, confirmado por el estudiante y ya configurado
+como \texttt{baseURL} en \texttt{blog/hugo.toml}. Si el DNS falla, se acepta el
+subdominio del proveedor. El archivo \texttt{web/dbtest.php} verifica PHP~+~MariaDB~+
+~PostgreSQL desde \texttt{localhost/dbtest.php}.
+
+\chapter{Estado de ejecución (semanas 1 y 2)}
+\begin{itemize}
+  \item Semana~1: el ISO mínimo generado con \texttt{lorax} arrancó en consola,
+    instaló Anaconda y el sistema reinició desde disco con el usuario
+    \texttt{blyad} (UID~1000, grupo \texttt{wheel}).
+  \item Semana~2: sobre ese sistema se ejecutaron
+    \texttt{dev-setup.sh --group full --wm i3} y luego \texttt{--wm niri}.
+    Los dotfiles pasaron \texttt{i3 -C} y \texttt{niri validate}.
+  \item Stack web: Nginx, PHP-FPM, MariaDB, PostgreSQL, SSH y FTP activos;
+    \texttt{localhost/blog} y \texttt{localhost/phpmyadmin} responden~200 y
+    \texttt{dbtest.php} muestra ambas versiones de base de datos.
+  \item Los tres ajustes descubiertos en Fedora~45 (SELinux para PHP$\to$BD,
+    socket de PHP-FPM y \texttt{pg\_hba.conf} con \texttt{scram-sha-256}) ya
+    están integrados en \texttt{dev-setup.sh}.
+\end{itemize}
 
 \chapter{Pruebas y contingencia}
 Verificar Live $\to$ instalación $\to$ reinicio $\to$ persistencia de servicios.
 Si falla niri, se entrega i3 como versión principal con los logs del fallo.
-Si no se logra la ISO híbrida, se entregan scripts \texttt{archinstall} sobre una
-ISO oficial limpia de Arch.
+Si falla \texttt{livemedia-creator} con qemu, se usa \texttt{--no-virt} y, como
+último recurso, los scripts \texttt{dev-setup.sh} sobre el ISO netinst oficial
+de Fedora~45 (plan de contingencia equivalente al \texttt{preseed} de Debian).
 
 \end{document}

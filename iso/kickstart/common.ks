@@ -1,0 +1,133 @@
+# Parte común de Блядь Linux. build.sh concatena este bloque después de
+# niri.ks / i3.ks y sustituye los marcadores __*_B64__ por el contenido
+# real de dev-setup.sh y de las configuraciones de los WM.
+%post --interpreter=/bin/bash
+set -x
+exec > /var/log/blyad-setup.log 2>&1
+
+# 1) Herramientas del proyecto dentro de la ISO
+install -d -m 0755 /usr/local/share/blyad-linux/config/niri
+install -d -m 0755 /usr/local/share/blyad-linux/config/i3
+install -d -m 0755 /usr/local/share/blyad-linux/web
+echo '__DEV_SETUP_B64__' | base64 -d > /usr/local/bin/dev-setup.sh
+echo '__NIRI_CONFIG_B64__' | base64 -d > /usr/local/share/blyad-linux/config/niri/config.kdl
+echo '__I3_CONFIG_B64__' | base64 -d > /usr/local/share/blyad-linux/config/i3/config
+echo '__DBTEST_B64__' | base64 -d > /usr/local/share/blyad-linux/web/dbtest.php
+chmod 0755 /usr/local/bin/dev-setup.sh
+chmod 0644 /usr/local/share/blyad-linux/config/niri/config.kdl
+chmod 0644 /usr/local/share/blyad-linux/config/i3/config
+chmod 0644 /usr/local/share/blyad-linux/web/dbtest.php
+
+# 2) Identidad de la distro
+cat > /etc/os-release <<'EOF'
+NAME="Блядь Linux"
+ID=blyad
+ID_LIKE=fedora
+PRETTY_NAME="Блядь Linux (base Fedora 45)"
+VERSION_ID=1.0
+HOME_URL="https://otradistromas.io"
+DOCUMENTATION_URL="https://otradistromas.io/blog"
+EOF
+
+# 3) Usuario live y sudo
+useradd -m -u 1000 -G wheel -s /bin/bash blyad 2>/dev/null || true
+echo 'blyad:blyad' | chpasswd
+cat > /etc/sudoers.d/10-blyad <<'EOF'
+%wheel ALL=(ALL) ALL
+EOF
+chmod 0440 /etc/sudoers.d/10-blyad
+
+# 4) Autologin en tty1 y arranque directo al WM instalado
+mkdir -p /etc/systemd/system/getty@tty1.service.d
+cat > /etc/systemd/system/getty@tty1.service.d/autologin.conf <<'EOF'
+[Service]
+ExecStart=
+ExecStart=-/sbin/agetty --autologin blyad --noclear %I $TERM
+EOF
+cat > /etc/skel/.bash_profile <<'EOF'
+# Блядь Linux: entrar directamente al WM en la sesión de consola.
+# Fedora Live usa kmscon en tty1: el shell es pts/0 y XDG_SESSION_TYPE=tty,
+# así que se comprueba la sesión con seat0 en logind (no el nombre del tty).
+WM_VARIANT="__WM__"
+if [ -z "$DISPLAY" ] && { [ -z "$XDG_SESSION_TYPE" ] || [ "$XDG_SESSION_TYPE" = tty ]; } && [ -z "$SSH_CONNECTION" ]; then
+  seat="$(loginctl show-session "${XDG_SESSION_ID:-0}" -p Seat --value 2>/dev/null)"
+  if [ "$seat" = "seat0" ]; then
+    if [ "$WM_VARIANT" = niri ] && command -v niri >/dev/null 2>&1; then
+      export XDG_SESSION_TYPE=wayland
+      export XDG_CURRENT_DESKTOP=niri
+      exec dbus-run-session -- niri
+    elif [ "$WM_VARIANT" = i3 ] && command -v startx >/dev/null 2>&1 && command -v i3 >/dev/null 2>&1; then
+      exec startx /usr/bin/i3 -- :0
+    fi
+  fi
+fi
+EOF
+install -m 0644 -o blyad -g blyad /etc/skel/.bash_profile /home/blyad/.bash_profile
+
+# Fedora 45 arranca kmscon (no agetty) en tty1. Autologin para entrar directo
+# al WM sin pedir usuario/contraseña; el .bash_profile detecta seat0 y lanza
+# niri (A) o i3 (B).
+cat > /usr/local/bin/blyad-autologin <<'EOF'
+#!/bin/sh
+exec /bin/login -f blyad
+EOF
+chmod 0755 /usr/local/bin/blyad-autologin
+cat > /etc/kmscon/kmscon.conf <<'EOF'
+login=/usr/local/bin/blyad-autologin
+EOF
+
+install -d -m 0755 -o blyad -g blyad /home/blyad/.config/niri /home/blyad/.config/i3
+install -m 0644 -o blyad -g blyad /usr/local/share/blyad-linux/config/niri/config.kdl /home/blyad/.config/niri/config.kdl
+install -m 0644 -o blyad -g blyad /usr/local/share/blyad-linux/config/i3/config /home/blyad/.config/i3/config
+chown -R blyad:blyad /home/blyad
+
+# 5) Bases de datos y phpMyAdmin con nginx + php-fpm
+# phpMyAdmin se instala aquí (no en %packages): Anaconda resuelve las
+# dependencias antes de crear /bin/sh en el root de destino.
+dnf -y install phpMyAdmin >/dev/null 2>&1 || true
+mariadb-install-db --user=mysql --datadir=/var/lib/mysql >/dev/null 2>&1 || true
+postgresql-setup --initdb >/dev/null 2>&1 || true
+cat > /etc/nginx/default.d/phpmyadmin.conf <<'EOF'
+location /phpmyadmin {
+    alias /usr/share/phpMyAdmin/;
+    index index.php;
+    location ~ \.php$ {
+        fastcgi_pass unix:/run/php-fpm/www.sock;
+        fastcgi_index index.php;
+        fastcgi_param SCRIPT_FILENAME $request_filename;
+        include /etc/nginx/fastcgi_params;
+    }
+}
+EOF
+cat > /etc/nginx/default.d/blog.conf <<'EOF'
+location /blog {
+    alias /usr/share/blyad-linux/blog/;
+    index index.html;
+}
+EOF
+install -d -m 0755 /usr/share/blyad-linux/blog
+cat > /usr/share/blyad-linux/blog/index.html <<'EOF'
+<!doctype html><html lang="es"><meta charset="utf-8">
+<title>Блядь Linux — blog</title>
+<h1>Блядь Linux</h1><p>Tu entorno, igual en todas partes.</p>
+<p>Esta página se sustituye por el sitio Hugo en la fase del blog.</p>
+EOF
+
+# 6) Aplicar los ajustes verificados en la Semana 2 (SELinux, pg_hba, dbtest)
+/usr/local/bin/dev-setup.sh --group web --wm __WM__ >/dev/null 2>&1 || true
+
+# 7) Limpieza propia de una imagen Live
+passwd -d root
+rm -f /var/lib/systemd/random-seed
+rm -f /boot/*-rescue*
+rm -f /etc/machine-id
+: > /etc/machine-id
+: > /etc/fstab
+echo 'vartmp /var/tmp tmpfs defaults 0 0' >> /etc/fstab
+systemctl enable tmp.mount 2>/dev/null || true
+releasever=$(rpm -q --qf '%{version}\n' --whatprovides system-release)
+basearch=$(uname -i)
+rpm --import "/etc/pki/rpm-gpg/RPM-GPG-KEY-fedora-$releasever-$basearch" 2>/dev/null || true
+mandb >/dev/null 2>&1 || true
+rm -f /var/lib/rpm/__db*
+%end

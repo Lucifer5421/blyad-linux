@@ -28,9 +28,10 @@ la documentación nunca queda desactualizada respecto de la ISO.
 
 \section{Filosofía del sistema}
 \begin{itemize}
-  \item Reproducible con un comando: \texttt{./build.sh} genera ambas ISOs.
-  \item Rolling release controlada: Arch como base, pero con versiones fijadas en
-    el perfil \texttt{archiso} para que el docente obtenga el mismo resultado.
+  \item Reproducible con un comando: \texttt{./build.sh} genera ambas ISOs
+    mediante kickstarts versionados.
+  \item Base estable y verificable: Fedora~45 con repos oficiales y versiones
+    fijadas en los kickstarts para que el docente obtenga el mismo resultado.
   \item Sin escritorios pesados: solo Window Managers (niri o i3).
   \item Documentar mientras se construye: cada grupo del script actualiza el blog.
 \end{itemize}
@@ -47,7 +48,7 @@ por cada eje rector de este documento.
   \item[Versión A (Wayland)] \textbf{niri}: compositor scrollable tiling;
     las ventanas se organizan en columnas y se recorren verticalmente. Ligero,
     con configuración KDL en \texttt{config.kdl}.
-  \item[Versión B (X11)] \textbf{i3} (paquete \texttt{i3-wm}): WM de mosaico
+  \item[Versión B (X11)] \textbf{i3} (paquete \texttt{i3} en Fedora): WM de mosaico
     clásico, estable y muy documentado, ideal para hardware modesto y sesiones
     remotas.
 \end{description}
@@ -55,16 +56,20 @@ Se descartan GNOME, KDE y XFCE por ser entornos de escritorio completos y
 contradecir la filosofía de minimalismo.
 
 \section{Selección de la base}
-Se elige \textbf{Arch Linux} sobre Debian y Fedora porque:
+Se elige \textbf{Fedora~45} sobre Arch y Debian porque:
 \begin{enumerate}
-  \item \texttt{archiso} y \texttt{mkarchiso} son las herramientas oficiales y
-    producen ISOs híbridas Live + instalables.
-  \item \texttt{archinstall} es el instalador aceptado por la tarea para bases Arch
-    (alternativa a Calamares).
-  \item Rolling release: PHP, Node.js y Docker se obtienen en versiones recientes
-    sin repositorios externos.
-  \item \texttt{pacman --needed} evita reinstalar paquetes ya presentes y hace el
-    script idempotente.
+  \item Arch está prohibido para esta práctica según la consigna del docente;
+    el trabajo previo con \texttt{archiso} se migró a Fedora.
+  \item \texttt{lorax} y \texttt{livemedia-creator} son las herramientas oficiales
+    de Fedora y producen ISOs híbridas Live + instalables desde un kickstart.
+  \item \texttt{Anaconda} viene incluido en la ISO, así que se cumple el módulo
+    ``instalador'' sin depender de un proyecto externo.
+  \item \texttt{dnf -y install} es idempotente y todos los paquetes del stack
+    (PHP~8.5, Node~22, niri~26.04, i3~4.25) están en los repos oficiales.
+  \item El entorno de trabajo ya existe y está verificado en una VM Fedora con
+    VirtualBox (Guest Additions, portapapeles y carpeta compartida activos).
 \end{enumerate}
+El detalle técnico de netinst, WM y construcción de Live ISO está en
+\texttt{docs/investigacion.md}.
 
 \end{document}

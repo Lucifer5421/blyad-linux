@@ -1,13 +1,16 @@
 #!/usr/bin/env bash
-# Блядь Linux - construcción reproducible de ISOs con archiso.
-# A: niri (Wayland) · B: i3 (X11)
+# Блядь Linux - construcción reproducible de ISOs Live sobre Fedora.
+# Usa livemedia-creator (lorax) + kickstart; NO usa archiso/mkarchiso.
+# Versión A: niri (Wayland) · Versión B: i3 (X11)
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROFILES="$ROOT_DIR/iso"
+KS_DIR="$ROOT_DIR/iso/kickstart"
+BUILD_DIR="${BUILD_DIR:-$ROOT_DIR/iso/build}"
 OUT_DIR="$ROOT_DIR/iso/out"
-WORK_DIR="${WORK_DIR:-$ROOT_DIR/iso/work-blyad}"
-CACHE_DIR="$ROOT_DIR/iso/pkg-cache"
+BOOT_ISO="${BOOT_ISO:-}"
+NO_VIRT="${NO_VIRT:-0}"
+VALIDATE=0
 ONLY=""
 
 log() { printf '\033[1;32m[build]\033[0m %s\n' "$*"; }
@@ -15,54 +18,150 @@ die() { printf '\033[1;31m[build] ERROR:\033[0m %s\n' "$*" >&2; exit 1; }
 
 usage() {
   cat <<'EOF'
-Uso: ./build.sh [--only niri|i3] [--help]
+Uso: ./build.sh [--only niri|i3] [--no-virt] [--help]
 
   --only niri   Construye solo la Versión A (Wayland)
   --only i3     Construye solo la Versión B (X11)
+  --no-virt     Usa Anaconda directo en lugar de qemu (si no hay /dev/kvm)
+  --validate    Solo genera y valida los kickstarts (no construye ISOs)
   --help        Muestra esta ayuda
 
-Requiere: sudo pacman -S archiso
-El trabajo y la caché se guardan en iso/ (no en /tmp) para evitar
-el límite de espacio de tmpfs.
+Variables de entorno:
+  BOOT_ISO      Ruta al ISO de instalación de Anaconda (netinst/boot.iso).
+                Se busca automáticamente en Descargas/Documentos.
+  BUILD_DIR     Directorio de trabajo (por defecto iso/build).
+
+Preparación en Fedora (una vez):
+  sudo dnf -y install lorax pykickstart anaconda-tui qemu-kvm
+  # Descargar Fedora-Everything-netinst-x86_64-45-1.4.iso
+
+Resultado: iso/out/BlyadLinux-niri.iso y iso/out/BlyadLinux-i3.iso
 EOF
 }
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --only) ONLY="${2:-}"; shift 2 ;;
+    --no-virt) NO_VIRT=1; shift ;;
+    --validate) VALIDATE=1; shift ;;
     -h|--help) usage; exit 0 ;;
     *) die "Opción desconocida: $1 (usa --help)" ;;
   esac
 done
 
-command -v mkarchiso >/dev/null 2>&1 || die "Falta mkarchiso: sudo pacman -S archiso"
+command -v ksflatten >/dev/null 2>&1 || die "Falta pykickstart: sudo dnf -y install pykickstart"
+if (( ! VALIDATE )); then
+  command -v livemedia-creator >/dev/null 2>&1 || die "Falta lorax: sudo dnf -y install lorax"
+fi
+
+for f in common.ks niri.ks i3.ks; do
+  [[ -f "$KS_DIR/$f" ]] || die "Falta el kickstart: $KS_DIR/$f"
+done
+[[ -f "$ROOT_DIR/dev-setup.sh" ]] || die "Falta dev-setup.sh"
+[[ -f "$ROOT_DIR/config/niri/config.kdl" ]] || die "Falta config/niri/config.kdl"
+[[ -f "$ROOT_DIR/config/i3/config" ]] || die "Falta config/i3/config"
+[[ -f "$ROOT_DIR/web/dbtest.php" ]] || die "Falta web/dbtest.php"
+
+find_boot_iso() {
+  [[ -n "$BOOT_ISO" && -f "$BOOT_ISO" ]] && { echo "$BOOT_ISO"; return; }
+  local candidate
+  for candidate in \
+    "$HOME/Descargas/Fedora-Everything-netinst-x86_64-45-1.4.iso" \
+    "$HOME/Documentos/Fedora-Everything-netinst-x86_64-45-1.4.iso" \
+    "$ROOT_DIR/iso/Fedora-Everything-netinst-x86_64-45-1.4.iso" \
+    "$HOME/Descargas/Fedora-Everything-netinst-x86_64-45.iso" \
+    "$HOME/Documentos/Fedora-Everything-netinst-x86_64-45.iso"; do
+    [[ -f "$candidate" ]] && { echo "$candidate"; return; }
+  done
+  die "No encuentro el ISO netinst de Fedora 45. Pásalo con BOOT_ISO=/ruta/al/netinst.iso"
+}
+mkdir -p "$BUILD_DIR" "$OUT_DIR"
+
+b64() { base64 -w0 "$1"; }
+
+generate_kickstart() {
+  local variant="$1" common_out="$BUILD_DIR/common-$variant.ks" full="$BUILD_DIR/$variant-full.ks" flat="$BUILD_DIR/$variant.ks"
+  sed \
+    -e "s|__DEV_SETUP_B64__|$(b64 "$ROOT_DIR/dev-setup.sh")|g" \
+    -e "s|__NIRI_CONFIG_B64__|$(b64 "$ROOT_DIR/config/niri/config.kdl")|g" \
+    -e "s|__I3_CONFIG_B64__|$(b64 "$ROOT_DIR/config/i3/config")|g" \
+    -e "s|__DBTEST_B64__|$(b64 "$ROOT_DIR/web/dbtest.php")|g" \
+    -e "s|__WM__|$variant|g" \
+    "$KS_DIR/common.ks" > "$common_out"
+  cat "$KS_DIR/$variant.ks" "$common_out" > "$full"
+  ksflatten -c "$full" -o "$flat"
+  # livemedia-creator exige 'shutdown' en instalación con QEMU/KVM; con
+  # --no-virt ese mismo comando apagaría la VM anfitriona, así que se omite.
+  # ALLOW_SHUTDOWN=1 se usa en contenedores: el 'systemctl poweroff' de
+  # Anaconda falla sin systemd y no detiene el contenedor, pero permite que
+  # la instalación termina sin esperar ENTER en modo --no-virt.
+  if (( ! NO_VIRT )) || [[ "${ALLOW_SHUTDOWN:-0}" == "1" ]]; then
+    echo 'shutdown' >> "$flat"
+  fi
+  echo "$flat"
+}
+
+if (( VALIDATE )); then
+  for variant in niri i3; do
+    ks="$(generate_kickstart "$variant")"
+    log "Kickstart validado: $ks"
+  done
+  exit 0
+fi
+
+BOOT_ISO="$(find_boot_iso)"
+
+# livemedia-creator necesita root. Si se llamó sin sudo, resolvemos el ISO
+# mientras todavía somos el usuario y relanzamos con sudo conservando el entorno.
+if (( EUID != 0 )); then
+  exec sudo env BOOT_ISO="$BOOT_ISO" BUILD_DIR="$BUILD_DIR" NO_VIRT="$NO_VIRT" \
+    /bin/bash "$0" "$@"
+fi
+
+# Sin /dev/kvm (VM de VirtualBox sin virtualización anidada) se usa Anaconda directo.
+if [[ ! -e /dev/kvm ]] && (( ! NO_VIRT )); then
+  log "No hay /dev/kvm: se activa automáticamente --no-virt"
+  NO_VIRT=1
+fi
+
+log "ISO de instalación: $BOOT_ISO"
 
 build_iso() {
-  local profile="$1" name="$2"
-  local src="$PROFILES/profile-$profile"
-  local work="$WORK_DIR/$profile"
-  local prepared="$WORK_DIR/profile-$profile-src"
-  [[ -f "$src/profiledef.sh" ]] || die "Falta el perfil: $src"
+  local variant="$1" ks result iso
+  ks="$(generate_kickstart "$variant")"
+  # Con --no-virt, un 'shutdown'/'reboot' del kickstart apaga la VM anfitriona.
+  if (( NO_VIRT )) && [[ "${ALLOW_SHUTDOWN:-0}" != "1" ]] && \
+     grep -qE '^[[:space:]]*(shutdown|reboot|halt)([[:space:]]|$)' "$ks"; then
+    die "El kickstart de $variant contiene shutdown/reboot/halt; con --no-virt apagarían la VM anfitriona."
+  fi
+  local resultdir="$BUILD_DIR/$variant"
+  # livemedia-creator exige que el directorio de resultados NO exista.
+  rm -rf "$resultdir"
+  log "Construyendo BlyadLinux-$variant (kickstart: $ks)"
 
-  log "Preparando $name (perfil: $profile)"
-  mkdir -p "$OUT_DIR" "$work" "$CACHE_DIR"
-  rm -rf "$prepared"
-  cp -a "$src" "$prepared"
-  sed -i "s|__CACHE_DIR__|$CACHE_DIR|g" "$prepared/pacman.conf"
+  local -a args=(
+    --make-iso
+    --ks="$ks"
+    --iso="$BOOT_ISO"
+    --resultdir="$resultdir"
+    --logfile="$BUILD_DIR/$variant-lmc.log"
+    --iso-name="BlyadLinux-$variant.iso"
+  )
+  (( NO_VIRT )) && args+=(--no-virt)
+  if ! livemedia-creator "${args[@]}"; then
+    die "Falló livemedia-creator para $variant. Revisa $resultdir/*.log"
+  fi
 
-  log "Construyendo $name"
-  mkarchiso -v -r -w "$work" -o "$OUT_DIR" "$prepared" 2>&1 | tee "$OUT_DIR/$name.log"
-  rm -rf "$prepared"
-  log "Generada: $OUT_DIR/${name}-*.iso"
+  result="$(find "$resultdir" -type f -name '*.iso' -print -quit)"
+  [[ -n "$result" ]] || die "livemedia-creator no produjo ISO para $variant"
+  cp -f "$result" "$OUT_DIR/BlyadLinux-$variant.iso"
+  log "Generada: $OUT_DIR/BlyadLinux-$variant.iso"
 }
 
 case "$ONLY" in
-  ""|both)
-    build_iso niri "BlyadLinux-niri"
-    build_iso i3   "BlyadLinux-i3"
-    ;;
-  niri) build_iso niri "BlyadLinux-niri" ;;
-  i3)   build_iso i3   "BlyadLinux-i3" ;;
+  ""|both) build_iso niri; build_iso i3 ;;
+  niri) build_iso niri ;;
+  i3) build_iso i3 ;;
   *) die "Valor inválido para --only: $ONLY" ;;
 esac
 

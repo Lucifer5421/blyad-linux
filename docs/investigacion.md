@@ -1,0 +1,175 @@
+# Investigación previa (pedida por el docente)
+
+Base elegida: **Fedora 45**. Arquitectura: **x86_64**. Fecha: 25/11/2026.
+
+## 1. Netinst
+
+- Fedora publica `Fedora-Everything-netinst-x86_64-45-1.4.iso` (~1,2 GB):
+  arranca Anaconda y descarga los paquetes desde los repos oficiales durante la
+  instalación. Es el equivalente funcional al `netinst` de Debian.
+- También se puede regenerar una imagen de arranque con lorax:
+  ```bash
+  sudo dnf -y install lorax
+  lorax -p Fedora -v 45 -r 45 \
+    -s https://dl.fedoraproject.org/pub/fedora/linux/releases/45/Everything/x86_64/os/ \
+    -s https://dl.fedoraproject.org/pub/fedora/linux/updates/45/Everything/x86_64/ \
+    ./results/
+  # resultado: ./results/images/boot.iso
+  ```
+- En Fedora el equivalente al `preseed` de Debian es **kickstart**
+  (`pykickstart`). Nuestro plan de contingencia entrega `dev-setup.sh` sobre el
+  ISO netinst oficial si falla la construcción de la ISO Live.
+- Verificación de integridad (ya aplicada al netinst de la VM):
+  ```bash
+  gpgv --keyring fedora.gpg Fedora-Everything-45-1.4-x86_64-CHECKSUM
+  grep netinst Fedora-Everything-45-1.4-x86_64-CHECKSUM \
+    | sed 's/SHA256 (\([^)]*\)) = \([0-9a-f]*\)/\2  \1/' | sha256sum -c -
+  ```
+  El archivo `CHECKSUM` de Fedora usa formato BSD (`SHA256 (nombre) = hash`),
+  así que `sha256sum -c CHECKSUM` directo no funciona; hay que convertir la línea.
+
+## 2. Window Manager
+
+Paquetes confirmados con `dnf repoquery` en Fedora 45:
+
+| WM | Paquete | Versión | Sesión |
+| --- | --- | --- | --- |
+| niri (Versión A) | `niri` | 26.04-2.fc45 | Wayland, scrollable tiling |
+| i3 (Versión B) | `i3` | 4.25.1-2.fc45 | X11, mosaico clásico |
+
+Complementos: `waybar`, `fuzzel`, `kitty`, `xdg-desktop-portal-wlr` (niri);
+`i3status`, `dmenu`, `picom`, `xorg-x11-xinit` (i3). Se descartan GNOME, KDE y
+XFCE por ser DE completos, no WM.
+
+**Nota:** en Fedora 45 no están disponibles `yazi`, `vscodium` ni `docker` en
+los repos oficiales. Se usan `ranger`/`micro`, VSCodium desde su fuente oficial
+(opcional) y `podman` (compatible con la sintaxis de Docker). `yazi` y
+`VBoxLinuxAdditions.run` quedan fuera del alcance de esta migración.
+
+## 3. Live ISO
+
+- Herramienta oficial: `livemedia-creator` (paquete `lorax`) + kickstart.
+  Comando mínimo:
+  ```bash
+  sudo livemedia-creator --make-iso \
+    --iso=/ruta/Fedora-Everything-netinst-x86_64-45-1.4.iso \
+    --ks=iso/kickstart/niri.ks
+  ```
+- Requisitos del kickstart para ISO Live:
+  `dracut-config-generic`, `dracut-live`, `-dracut-config-rescue`,
+  `grub2-efi-x64`, `syslinux`, `part / --size=...`, `network --bootproto=dhcp
+  --activate` y `rootpw`. Sin `autopart` (lmc crea primero la imagen de disco)
+  y sin `shutdown`/`reboot`/`halt` en el kickstart fuente: `build.sh` añade
+  `shutdown` automáticamente solo en modo KVM (obligatorio para
+  `livemedia-creator`); con `--no-virt` se omite porque Anaconda corre en la
+  VM anfitriona y apagaría la máquina de trabajo.
+- Personalización en `%post`: se inyectan `dev-setup.sh` y los dotfiles desde
+  `build.sh` codificados en base64, se crea el usuario `blyad`, se habilita
+  autologin y se configura phpMyAdmin con nginx + php-fpm.
+- Modo sin virtualización: `--no-virt` (usa Anaconda directo; requiere
+  `anaconda-tui`). Con `/dev/kvm` disponible se usa qemu, que es lo recomendado.
+- SELinux: las versiones actuales de lorax soportan `enforcing`; si aparecen
+  denegaciones, se puede ejecutar la compilación en `permissive` temporalmente.
+- Resultado: `iso/out/BlyadLinux-niri.iso` e `iso/out/BlyadLinux-i3.iso`.
+
+### Notas de construcción en este entorno (Semana 3)
+
+- El host tiene poca memoria y zram lleno; una VM constructora de 6 GiB era
+  eliminada por el OOM killer (`VBoxHeadless`). Se redujo a 3 GiB, se añadió un
+  swapfile de 6 GiB vía loop y se fijó `oom_score_adj=-900` al proceso de la VM.
+- Con `--no-virt`, Anaconda espera ENTER al terminar. En la VM headless se envía
+  `VBoxManage controlvm ... keyboardputscancode 1c 9c` periódicamente; así la
+  instalación llega a `Complete!` sin `shutdown` (que apagaría la anfitriona).
+- `livemedia-creator` ejecuta `fallocate --dig-holes` sobre la imagen de disco;
+  **vboxsf no soporta esa operación**. Por eso `BUILD_DIR` debe estar en el
+  filesystem nativo de la VM (`/var/tmp/blyad-build`), como hace
+  `iso/build/week1/run-build-novirt.sh`. La ISO final se copia a `iso/out/`
+  (que sí admite escritura normal).
+- `phpMyAdmin` no se incluye en `%packages`: Anaconda resuelve dependencias
+  antes de crear `/bin/sh` y la transacción falla. Se instala en `%post` con
+  `dnf`, junto con los ajustes verificados en la Semana 2.
+- No reintentar el ensamblado con `--disk-image`: esa ruta usa `kpartx` y espera
+  una imagen **particionada**, mientras Anaconda `--no-virt` produce un filesystem
+  ext4 simple (`lmc-disk-*.img`). Con `--no-virt` sin `--disk-image`, lorax monta
+  esa imagen en loop directamente; por eso hay que repetir la build con
+  `BUILD_DIR` nativo cuando falla el empaquetado final.
+- Fedora Live usa **kmscon** en `tty1`, no `agetty`: el shell de autologin es
+  `pts/0` y tiene `XDG_SESSION_TYPE=tty`, por lo que la comprobación
+  `tty = /dev/tty1` del `.bash_profile` nunca arrancaba el WM. La corrección
+  definitiva comprueba `loginctl show-session "$XDG_SESSION_ID" -p Seat
+  --value = seat0` y ejecuta el WM de la variante (`__WM__` se sustituye por
+  `niri` o `i3`). Un servicio `blyad-wm.service` con `TTYPath=/dev/tty1` no
+  sirve: `niri` recibe SIGHUP y libseat no puede abrir la sesión (se requiere
+  una sesión real de logind con `seat0`).
+- La ISO aún mostraba `localhost-live login:`: la tarea exige **arranque directo
+  al WM**. Fedora 45 usa `kmsconvt@tty1.service` (`kmscon --vt=tty1
+  --no-switchvt`), cuyo `login` por defecto es `/bin/login -p`. Se añade
+  `/usr/local/bin/blyad-autologin` (`exec /bin/login -f blyad`) y
+  `/etc/kmscon/kmscon.conf` con `login=/usr/local/bin/blyad-autologin` para que
+  la sesión de consola se abra sola y el `.bash_profile` entre al WM.
+
+## Fuentes
+
+- Documentación oficial de lorax / livemedia-creator:
+  https://github.com/rhinstaller/lorax/blob/master/docs/livemedia-creator.rst
+- Wiki de pruebas de Fedora (lorax netinst):
+  https://fedoraproject.org/wiki/QA:Testcase_lorax_netinst
+- Catálogo de paquetes de Fedora 45:
+  https://packages.fedoraproject.org/
+- Repositorios oficiales Fedora 45 Everything / updates (URLs usadas en los
+  kickstarts).
+
+## 4. Verificación de la Semana 1 (base funcional)
+
+Estado: **completado** el 26/11/2026 en la VM `BlyadLinux-Test` de VirtualBox.
+
+1. Entorno de compilación: `lorax-45.4-1`, `pykickstart-3.77-1`,
+   `anaconda-tui-45.30-1` y `qemu-kvm-11.1.3-1` instalados en Fedora 45.
+2. ISO de arranque generada con `lorax` desde los repos oficiales:
+   `iso/out/BlyadLinux-netinst.iso` (1,2 GB, etiqueta `BlyadLinux-45-x86_64`).
+   La URL de `updates` correcta incluye `Everything`:
+   `https://dl.fedoraproject.org/pub/fedora/linux/updates/45/Everything/x86_64/`.
+3. El ISO generado arrancó en **consola** y mostró el instalador Anaconda
+   (`INSTALACIÓN DE BLYADLINUX 45`).
+4. Para automatizar la instalación base se copió el ISO y se modificó su
+   `grub.cfg` (en `iso/build/week1/`) con
+   `inst.ks=cdrom:/ks.cfg`; el kickstart usa `autopart --type=plain` porque en
+   Fedora 45 los únicos tipos válidos son `lvm`, `btrfs` y `plain`.
+5. Anaconda instaló 416 paquetes del grupo `@core`, reinició y el sistema
+   arrancó **desde disco** con `fedora login:`. Se verificó sesión de `blyad`:
+   `uid=1000(blyad)`, grupo `wheel`, kernel `7.3.4-300.fc45.x86_64`.
+6. Dominio confirmado por el estudiante: **`otradistromas.io`**. Se usa como
+   `baseURL` canónico de Hugo en `blog/hugo.toml` y en `HOME_URL` del
+   `/etc/os-release` inyectado por el kickstart (`common.ks`). El despliegue DNS
+   se hará en la Semana 4; si falla, se permite el subdominio del proveedor.
+
+## 5. Verificación de la Semana 2 (entorno sobre la base instalada)
+
+Estado: **completado** el 26/11/2026 en `BlyadLinux-Test` (SSH NAT
+`127.0.0.1:2222 → :22`).
+
+1. Rice: `dev-setup.sh --group full --wm i3` y luego `--wm niri`. Los dotfiles
+   quedan en `~/.config/i3/config` y `~/.config/niri/config.kdl`.
+   Validación: `i3 -C` → `I3_OK`; `niri validate` → `config is valid`.
+2. Stack web activo: `nginx`, `php-fpm`, `mariadb`, `postgresql`, `sshd` y
+   `vsftpd` en `active`. Versiones: PHP 8.5.13, Node 22.23.1, npm 10.9.8,
+   MariaDB 12.3.2, PostgreSQL 18.3.
+3. Blog local: Hugo 0.170.0 generó 11 páginas en
+   `/usr/share/nginx/html/blog` con `--baseURL http://localhost/blog/`;
+   `curl http://127.0.0.1/blog/` devuelve 200 y el título `Блядь Linux`.
+4. `http://127.0.0.1/phpmyadmin/` devuelve 200 y
+   `http://127.0.0.1/dbtest.php` muestra `MariaDB: 12.3.2-MariaDB` y
+   `PostgreSQL: PostgreSQL 18.3`.
+5. Tres correos aplicados y ya integrados en `dev-setup.sh`:
+   `setsebool -P httpd_can_network_connect_db on`, `fastcgi_pass` vía
+   `/run/php-fpm/www.sock` (no `127.0.0.1:9000`) y `pg_hba.conf` con
+   `scram-sha-256` en lugar de `ident` para TCP. El script además crea el
+   usuario/base `blyad` en ambos gestores e instala `web/dbtest.php`.
+6. **Re-verificación (26/11/2026, diagnóstico previo a la Semana 3):**
+   `systemctl is-active` devuelve `active` para los seis servicios; las cuatro
+   rutas `/`, `/blog/`, `/phpmyadmin/` y `/dbtest.php` devuelven HTTP 200;
+   `dbtest.php` muestra MariaDB 12.3.2 y PostgreSQL 18.3; `getenforce` →
+   `Enforcing` con `httpd_can_network_connect_db --> on`; `pg_hba.conf` usa
+   `scram-sha-256`; `i3 -C` y `niri validate` terminan con código 0; el blog
+   tiene 11 archivos y `dev-setup.sh --group full --wm i3 --dry-run` termina
+   con código 0. Semana 2 queda confirmada como **funcional**.

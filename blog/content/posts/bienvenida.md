@@ -2,7 +2,7 @@
 title: "Bienvenido a Блядь Linux"
 date: 2026-11-23
 draft: false
-description: "El entorno de desarrollo reproducible basado en Arch Linux."
+description: "El entorno de desarrollo reproducible basado en Fedora 45."
 ---
 
 # Bienvenido
@@ -14,7 +14,7 @@ con el sistema.
 
 Avance previsto:
 
-1. Semana 1: identidad, ISO base con `archiso` y dominio `.io`.
+1. Semana 1: identidad, decisión de base Fedora 45, investigación y dominio `.io`.
 2. Semana 2: rice (niri/i3) y stack web sobre el sistema instalado.
-3. Semana 3: ISOs Live A (niri) y B (i3).
-4. Semana 4: `archinstall`, persistencia y despliegue del blog.
+3. Semana 3: ISOs Live A (niri) y B (i3) con `livemedia-creator` + kickstart.
+4. Semana 4: instalación con Anaconda, persistencia y despliegue del blog.

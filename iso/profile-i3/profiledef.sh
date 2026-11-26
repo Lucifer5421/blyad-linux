@@ -4,7 +4,7 @@
 
 iso_name="blyadlinux-i3"
 iso_label="BLYAD_I3"
-iso_publisher="Blyad Linux <https://example.io>"
+iso_publisher="Blyad Linux <https://otradistromas.io>"
 iso_application="Blyad Linux Live/Installer (i3)"
 iso_version="1.0.0"
 install_dir="arch"

@@ -1,63 +1,105 @@
 # Блядь Linux
 
-Distribución Linux **no independiente** basada en **Arch Linux**, diseñada para
+Distribución Linux **no independiente** basada en **Fedora 45**, diseñada para
 desarrollo web reproducible: el mismo stack en modo Live, tras la instalación y
 en la VM del docente.
 
 - **Versión A:** niri (Wayland, scrollable tiling)
-- **Versión B:** i3 (X11, `i3-wm`)
-- **Instalador:** `archinstall` (aceptado por la tarea para base Arch)
-- **Construcción:** `archiso` / `mkarchiso`
-- **Documentación:** `README.tex` + `docs/identidad.tex` (XeLaTeX, soporte cirílico)
+- **Versión B:** i3 (X11)
+- **Instalador:** Anaconda (incluido en la Live ISO)
+- **Construcción:** `lorax` / `livemedia-creator` + kickstart
+- **Documentación:** `README.tex` + `docs/identidad.tex` + `docs/investigacion.md` (XeLaTeX, soporte cirílico)
 - **Blog:** Hugo (local `http://localhost/blog` y público en `.io`)
 
 > Nota: el nombre «Блядь» es una palabra vulgar en ruso. Se mantiene por decisión
 > explícita del autor del proyecto; ten en cuenta el contexto académico al entregarlo.
 
+**Base elegida: Fedora 45.** El docente pidió indicar la distribución base. Se
+descarta Arch porque está prohibido para esta práctica; Fedora tiene `dnf`,
+`lorax`/`livemedia-creator`, kickstart y Anaconda en repos oficiales, y la VM de
+trabajo ya está instalada y verificada. Detalles en `docs/investigacion.md`.
+
 ## Estado actual
 
 | Entregable | Estado |
 | --- | --- |
-| Identidad / marca | ✅ borrador (Arch + niri) |
-| `dev-setup.sh` modular | ✅ borrador (pacman, grupos) |
-| Configs niri / i3 | ✅ mínimas |
-| `build.sh` | ✅ funcional (`archiso`, requiere el paquete instalado) |
-| ISO A (niri) | 🔨 compilándose con `mkarchiso` |
-| ISO B (i3) | ⬜ perfil listo, pendiente de compilar |
-| Blog Hugo local + `.io` | ✅ tema propio y build local verificados · ⚠️ dominio pendiente |
-| README.tex / video | ✅ toolchain local instalada · ⚠️ PDF y video pendientes |
+| Decisión de base + investigación | ✅ Fedora 45 (`docs/investigacion.md`) |
+| Semana 1 — base funcional | ✅ ISO netinst arrancó en consola, instaló y reinició desde disco |
+| Semana 2 — entorno | ✅ rice niri/i3, stack web y blog local probados en la VM instalada |
+| Identidad / marca | ✅ 6 ejes en `docs/identidad.tex` + logo SVG/ASCII |
+| `dev-setup.sh` modular | ✅ `dnf` (grupos `web`, `editors`, `services`, `full`); corrige SELinux, FastCGI y `pg_hba` |
+| Configs niri / i3 | ✅ validadas con `niri validate` e `i3 -C`; se inyectan en la ISO |
+| `build.sh` | ✅ migrado a `livemedia-creator`; `--validate` pasa sin errores |
+| ISO A (niri) | ⬜ pendiente de construir (Semana 3) |
+| ISO B (i3) | ⬜ pendiente de construir (Semana 3) |
+| Blog Hugo local + `.io` | ✅ local en `http://localhost/blog` · dominio confirmado: `otradistromas.io` (despliegue en Semana 4) |
+| README.tex / identidad | ✅ PDFs regenerados en `docs/out/` |
+| Video demo | ⚠️ pendiente de grabar |
 
 ## Estructura
 
 ```
 .
-├── README.md, README.tex    # índice y documentación técnica (XeLaTeX)
-├── dev-setup.sh             # instalación modular por grupos (pacman)
-├── build.sh                 # construcción reproducible con mkarchiso
-├── docs/                    # diseño conceptual y guías
-├── brand/                   # logo.svg + arte ASCII
-├── config/niri/config.kdl   # Versión A (Wayland)
-├── config/i3/config         # Versión B (X11)
-├── iso/                     # perfiles archiso por versión
-├── blog/                    # sitio Hugo (tema propio, sin dependencias externas)
-├── scripts/                 # asistente de primer arranque
-└── tools/install-dev-tools.sh  # instala Hugo + motor XeTeX (pacman o ~/.local/bin)
+├── README.md, README.tex        # índice y documentación técnica (XeLaTeX)
+├── dev-setup.sh                 # instalación modular por grupos (dnf)
+├── build.sh                     # construcción reproducible con livemedia-creator
+├── docs/
+│   ├── identidad.tex            # diseño conceptual (6 ejes)
+│   ├── investigacion.md         # netinst, WM y live ISO (pedido por el docente)
+│   └── virtualbox.md            # apunte del host Arch y la VM Fedora
+├── brand/                       # logo.svg + arte ASCII
+├── config/niri/config.kdl       # Versión A (Wayland), se inyecta en la ISO
+├── config/i3/config             # Versión B (X11), se inyecta en la ISO
+├── iso/
+│   ├── kickstart/               # niri.ks, i3.ks y common.ks (Fedora)
+│   ├── profile-*/               # perfiles archiso antiguos (legado, NO se usan)
+│   └── out/                     # ISOs terminadas y logs
+├── blog/                        # sitio Hugo (tema propio)
+├── scripts/first-boot.sh        # asistente de primer arranque
+└── tools/install-dev-tools.sh   # instala Hugo + motor XeTeX (dnf o ~/.local/bin)
 ```
 
-## Herramientas de documentación
+## Construcción (dentro de la VM Fedora 45)
 
-Si no tienes sudo sin contraseña, el script instala Hugo y Tectonic (motor XeTeX)
-en `~/.local/bin` sin tocar el sistema:
+```bash
+sudo dnf -y install lorax pykickstart anaconda-tui qemu-kvm
+# Descargar Fedora-Everything-netinst-x86_64-45-1.4.iso en ~/Descargas
+./build.sh                 # ambas versiones
+./build.sh --only niri     # solo Versión A
+./build.sh --only i3       # solo Versión B
+```
+
+El resultado queda en `iso/out/BlyadLinux-niri.iso` e
+`iso/out/BlyadLinux-i3.iso`. Si no hay `/dev/kvm`: `NO_VIRT=1 ./build.sh`.
+
+`build.sh` inyecta `dev-setup.sh` y los dotfiles dentro del kickstart (codificados
+en base64) para que la ISO sea autocontenida y reproducible.
+
+## Uso del script modular
+
+Dentro del sistema Live o ya instalado:
+
+```bash
+sudo /usr/local/bin/dev-setup.sh --group full --wm niri
+sudo /usr/local/bin/dev-setup.sh --group web --dry-run
+```
+
+Grupos: `web`, `editors`, `services`, `full`. Diferencias respecto a la versión
+Arch: `dnf` en vez de `pacman`, `mariadb-server`/`postgresql-server`,
+`php-mysqlnd`/`php-pgsql`, `nodejs-npm`, `vim-enhanced`, `ranger` en vez de
+`yazi` (no está en Fedora 45) y **Podman** en vez de Docker.
+
+## Herramientas de documentación
 
 ```sh
 ./tools/install-dev-tools.sh
 export PATH="$HOME/.local/bin:$PATH"
-cd blog && hugo --minify                       # sitio público en blog/public
+cd blog && hugo --minify
 tectonic -X compile --outdir docs/out README.tex
 ```
 
-> En un equipo con sudo, el mismo script instala los paquetes oficiales de Arch:
-> `hugo texlive-xetex texlive-lang-cyrillic texlive-latexextra`.
+Con `sudo` disponible, instala los paquetes oficiales de Fedora:
+`hugo texlive-xetex texlive-collection-langcyrillic texlive-collection-latexextra`.
 
 ## Modelo de trabajo
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Instala las herramientas de documentación que faltan en el host.
-# Intenta pacman (requiere sudo); si no hay sudo, instala binarios en ~/.local/bin.
+# Intenta dnf (Fedora); si no hay sudo, instala binarios en ~/.local/bin.
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -11,11 +11,11 @@ log() { printf '\033[1;35m[tools]\033[0m %s\n' "$*"; }
 
 have() { command -v "$1" >/dev/null 2>&1; }
 
-try_pacman() {
+try_dnf() {
   if sudo -n true 2>/dev/null; then
-    log "sudo disponible: instalando paquetes oficiales de Arch..."
-    sudo pacman -S --needed --noconfirm \
-      hugo texlive-xetex texlive-lang-cyrillic texlive-latexextra
+    log "sudo disponible: instalando paquetes oficiales de Fedora..."
+    sudo dnf -y install hugo texlive-xetex texlive-collection-langcyrillic \
+      texlive-collection-latexextra texlive-collection-latexrecommended
     return 0
   fi
   log "sudo sin contraseña no disponible: se usará instalación local en $BIN_DIR"
@@ -43,7 +43,7 @@ install_tectonic_local() {
 }
 
 main() {
-  if ! try_pacman; then
+  if ! try_dnf; then
     install_hugo_local
     install_tectonic_local
   fi

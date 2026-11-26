@@ -4,7 +4,7 @@
 
 iso_name="blyadlinux-niri"
 iso_label="BLYAD_NIRI"
-iso_publisher="Blyad Linux <https://example.io>"
+iso_publisher="Blyad Linux <https://otradistromas.io>"
 iso_application="Blyad Linux Live/Installer (niri)"
 iso_version="1.0.0"
 install_dir="arch"

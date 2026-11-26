@@ -106,8 +106,8 @@ partes** como assets del Release `v1.0` y se listan en el blog
 
 | Versión | Partes | SHA-256 de la ISO completa |
 | --- | --- | --- |
-| A (niri / Wayland) | `BlyadLinux-niri.iso.part00`, `.part01` | `25ece1a7072513501edd653cccd45e88ba7ee8b6d97ef4ffaf0b59dd98ae9cf0` |
-| B (i3 / X11) | `BlyadLinux-i3.iso.part00`, `.part01` | `51765f5a2c86e8a8ff465bcbd310d905eb3bb0e4bcbe331976c2c8dde1ee546b` |
+| A (niri / Wayland) | `BlyadLinux-niri.iso.part00`, `.part01` | `83ecc145524c70fb6ca0d42e6fdc5512ef013cf759404347fd41eb2e8ce3c266` |
+| B (i3 / X11) | `BlyadLinux-i3.iso.part00`, `.part01` | `66c5e535a47e5b18ae0a8ee966eac068cf29a21100285af3ac3acc5a34ae2ddb` |
 
 Reconstrucción y verificación:
 

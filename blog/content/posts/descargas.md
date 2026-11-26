@@ -50,8 +50,8 @@ sha256sum -c SHA256SUMS    # sobre la ISO ya reensamblada
 
 | ISO completa | SHA-256 |
 | --- | --- |
-| `BlyadLinux-niri.iso` | `25ece1a7072513501edd653cccd45e88ba7ee8b6d97ef4ffaf0b59dd98ae9cf0` |
-| `BlyadLinux-i3.iso` | `51765f5a2c86e8a8ff465bcbd310d905eb3bb0e4bcbe331976c2c8dde1ee546b` |
+| `BlyadLinux-niri.iso` | `83ecc145524c70fb6ca0d42e6fdc5512ef013cf759404347fd41eb2e8ce3c266` |
+| `BlyadLinux-i3.iso` | `66c5e535a47e5b18ae0a8ee966eac068cf29a21100285af3ac3acc5a34ae2ddb` |
 
 ## Prueba rápida
 

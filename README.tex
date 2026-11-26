@@ -84,7 +84,7 @@ como \texttt{baseURL} en \texttt{blog/hugo.toml}. Si el DNS falla, se acepta el
 subdominio del proveedor. El archivo \texttt{web/dbtest.php} verifica PHP~+~MariaDB~+
 ~PostgreSQL desde \texttt{localhost/dbtest.php}.
 
-\chapter{Estado de ejecución (semanas 1 y 2)}
+\chapter{Estado de ejecución (semanas 1 a 3)}
 \begin{itemize}
   \item Semana~1: el ISO mínimo generado con \texttt{lorax} arrancó en consola,
     instaló Anaconda y el sistema reinició desde disco con el usuario
@@ -98,6 +98,15 @@ subdominio del proveedor. El archivo \texttt{web/dbtest.php} verifica PHP~+~Mari
   \item Los tres ajustes descubiertos en Fedora~45 (SELinux para PHP$\to$BD,
     socket de PHP-FPM y \texttt{pg\_hba.conf} con \texttt{scram-sha-256}) ya
     están integrados en \texttt{dev-setup.sh}.
+  \item Semana~3: las dos Live ISOs se construyeron con
+    \texttt{livemedia-creator} + kickstart y arrancan directo al WM sin pedir
+    login. Se verificó por SSH que en la versión~A corre \texttt{niri} con
+    socket Wayland, y en la B corren \texttt{Xorg}, \texttt{i3} y
+    \texttt{picom}, ambas en sesión \texttt{seat0} con \texttt{kmscon}.
+  \item La versión~B requirió \texttt{/etc/X11/Xwrapper.config}
+    (\texttt{allowed\_users=anybody}, \texttt{needs\_root\_rights=yes}) y un
+    \texttt{picom.conf} con backend \texttt{xrender}; ambos se inyectan desde
+    \texttt{common.ks}. Los hashes están en \texttt{iso/out/SHA256SUMS}.
 \end{itemize}
 
 \chapter{Pruebas y contingencia}

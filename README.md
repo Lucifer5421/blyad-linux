@@ -30,8 +30,8 @@ trabajo ya está instalada y verificada. Detalles en `docs/investigacion.md`.
 | `dev-setup.sh` modular | ✅ `dnf` (grupos `web`, `editors`, `services`, `full`); corrige SELinux, FastCGI y `pg_hba` |
 | Configs niri / i3 | ✅ validadas con `niri validate` e `i3 -C`; se inyectan en la ISO |
 | `build.sh` | ✅ migrado a `livemedia-creator`; `--validate` pasa sin errores |
-| ISO A (niri) | ⬜ pendiente de construir (Semana 3) |
-| ISO B (i3) | ⬜ pendiente de construir (Semana 3) |
+| ISO A (niri) | ✅ Live ISO generada y verificada: arranca directo a niri sin login (Semana 3) |
+| ISO B (i3) | ✅ Live ISO generada y verificada: arranca directo a i3 sin login (Semana 3) |
 | Blog Hugo local + `.io` | ✅ local en `http://localhost/blog` · dominio confirmado: `otradistromas.io` (despliegue en Semana 4) |
 | README.tex / identidad | ✅ PDFs regenerados en `docs/out/` |
 | Video demo | ⚠️ pendiente de grabar |
@@ -74,6 +74,29 @@ El resultado queda en `iso/out/BlyadLinux-niri.iso` e
 
 `build.sh` inyecta `dev-setup.sh` y los dotfiles dentro del kickstart (codificados
 en base64) para que la ISO sea autocontenida y reproducible.
+
+## Descargas y verificación
+
+Las ISOs terminadas son demasiado grandes para Git, por lo que se publican como
+**assets de un Release** de GitHub y se listan en el blog
+(`https://otradistromas.io/posts/descargas/`):
+
+| Versión | Archivo | SHA-256 |
+| --- | --- | --- |
+| A (niri / Wayland) | `BlyadLinux-niri.iso` | `25ece1a7072513501edd653cccd45e88ba7ee8b6d97ef4ffaf0b59dd98ae9cf0` |
+| B (i3 / X11) | `BlyadLinux-i3.iso` | `51765f5a2c86e8a8ff465bcbd310d905eb3bb0e4bcbe331976c2c8dde1ee546b` |
+
+El fichero `iso/out/SHA256SUMS` (sí versionado) permite verificarlas con
+`sha256sum -c SHA256SUMS`. Para probarlas sin grabar:
+
+```bash
+qemu-system-x86_64 -m 4096 -cdrom BlyadLinux-niri.iso -boot d
+qemu-system-x86_64 -m 4096 -cdrom BlyadLinux-i3.iso -boot d
+```
+
+En ambas, el arranque entra directo al WM sin pedir login. La verificación se
+hizo en VirtualBox headless consultando los procesos por SSH (`niri` + socket
+Wayland en A; `Xorg` + `i3` + `picom` en B).
 
 ## Uso del script modular
 

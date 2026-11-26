@@ -16,3 +16,8 @@ enableRobotsTXT = true
   name = "Proyecto"
   url = "/posts/"
   weight = 2
+
+[[menu.main]]
+  name = "Descargas"
+  url = "/posts/descargas/"
+  weight = 3

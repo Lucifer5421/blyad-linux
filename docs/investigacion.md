@@ -173,3 +173,33 @@ Estado: **completado** el 26/11/2026 en `BlyadLinux-Test` (SSH NAT
    `scram-sha-256`; `i3 -C` y `niri validate` terminan con código 0; el blog
    tiene 11 archivos y `dev-setup.sh --group full --wm i3 --dry-run` termina
    con código 0. Semana 2 queda confirmada como **funcional**.
+
+## 6. Semana 3 — ISOs Live A/B con arranque directo al WM
+
+Estado: **completado** el 26/11/2026. Las ISOs se construyeron dentro de la VM
+constructora con `livemedia-creator --make-iso --no-virt` y los kickstarts
+`niri.ks`, `i3.ks` y `common.ks` de `iso/kickstart/`.
+
+1. **CONSTRUCCIÓN.** `build.sh --validate` termina sin errores para ambas
+   variantes. Con `--no-virt` el build necesita `BUILD_DIR=/var/tmp/blyad-build`
+   (vboxsf no soporta `fallocate --dig-holes`) y un bucle de ENTER para que
+   Anaconda confirme el final de la instalación; está en
+   `tools/enter-loop.sh`. Copiar el resultado con `cp` desde `/var/tmp` a vboxsf
+   falla con `EXDEV`, por lo que `build.sh` usa `cat` (`commit 94d8681`).
+2. **A — niri (Wayland).** `BlyadLinux-niri.iso` arranca sin login: sesión
+   `seat0` de `blyad`, `dbus-run-session -- niri` y socket
+   `/run/user/1000/wayland-1`. Verificado por SSH en la ISO terminada.
+3. **B — i3 (X11).** `BlyadLinux-i3.iso` arranca sin login: `kmsconvt@tty1`
+   activo, sesión `seat0`, `startx /usr/bin/i3 -- :0`, `Xorg`, `i3`, `picom`,
+   `i3bar` e `i3status`. Verificado por SSH en la ISO terminada.
+4. **DIAGNÓSTICO DE B.** El primer arranque directo fallaba porque la sesión
+   kmscon usa `--no-switchvt` y no recibe una VT propia: Xorg no podía abrir
+   `/dev/tty0` y el shell salía, por lo que kmscon reintentaba el login cinco
+   veces y se apagaba. Solución: `/etc/X11/Xwrapper.config` con
+   `allowed_users=anybody` y `needs_root_rights=yes` (Xorg.wrap queda con
+   setuid). Además `picom` necesita `backend = "xrender"` en Fedora 45.
+   Ambos ajustes están en el `%post` de `common.ks`.
+5. **AUTENTICIDAD.** `iso/out/SHA256SUMS` contiene los hashes de las dos ISOs
+   terminadas. Las ISOs no se versionan en Git por su tamaño; se publican como
+   assets de un Release de GitHub y se enlazan desde el blog en
+   `otradistromas.io`.

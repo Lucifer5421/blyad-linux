@@ -38,6 +38,24 @@ qemu-system-x86_64 -m 4096 -cdrom iso/out/BlyadLinux-niri.iso -boot d
 # o desde el host con VirtualBox: tools/boot-test-iso.sh
 ```
 
+## Verificación de las ISOs terminadas (26/11/2026)
+
+Ambas ISOs se probaron arrancándolas desde DVD virtual en VirtualBox **headless**
+y entrando por SSH (el Live incluye `sshd` y el usuario `blyad`/`blyad`):
+
+- **A — `BlyadLinux-niri.iso`:** sesión `seat0`, `dbus-run-session -- niri`,
+  proceso `niri` y socket `/run/user/1000/wayland-1`. Sin prompt de login.
+- **B — `BlyadLinux-i3.iso`:** sesión `seat0`, `kmsconvt@tty1.service` activo,
+  `startx → Xorg → i3`, `picom`, `i3bar` e `i3status`. Sin prompt de login.
+
+La variante B necesitó dos ajustes propios del Live: `/etc/X11/Xwrapper.config`
+con `allowed_users=anybody` y `needs_root_rights=yes` (la sesión kmscon usa
+`--no-switchvt` y no recibe una VT propia, así que Xorg no puede abrir
+`/dev/tty0` como usuario) y un `picom.conf` con `backend = "xrender"` para que
+el compositor no falle en Fedora 45. Ambos están en `common.ks`.
+
+Los hashes publicados están en `out/SHA256SUMS`.
+
 ## Legado (no usado)
 
 Los directorios `profile-niri/` y `profile-i3/` son los antiguos perfiles

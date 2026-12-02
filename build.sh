@@ -63,10 +63,13 @@ done
 [[ -f "$ROOT_DIR/web/dbtest.php" ]] || die "Falta web/dbtest.php"
 [[ -f "$ROOT_DIR/tools/blyad-welcome.sh" ]] || die "Falta tools/blyad-welcome.sh"
 [[ -f "$ROOT_DIR/tools/blyad-webapps.sh" ]] || die "Falta tools/blyad-webapps.sh"
-for f in .config/kitty/kitty.conf .config/nvim/init.lua \
+for f in .config/kitty/kitty.conf \
          .config/fastfetch/config.jsonc .config/cava/config; do
   [[ -f "$ROOT_DIR/dotfiles/visual/$f" ]] || die "Falta dotfiles/visual/$f"
 done
+if [[ ! -f "$ROOT_DIR/dotfiles/visual/.config/nvim/init.lua" && ! -f "$ROOT_DIR/dotfiles/visual/.config/nvim/init.vim" ]]; then
+  die "Falta dotfiles/visual/.config/nvim/init.lua o init.vim"
+fi
 
 find_boot_iso() {
   [[ -n "$BOOT_ISO" && -f "$BOOT_ISO" ]] && { echo "$BOOT_ISO"; return; }

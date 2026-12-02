@@ -16,7 +16,7 @@ Ambas ediciones arrancan directo al Window Manager, sin pantalla de login.
 | B | i3 (X11) | `BlyadLinux-i3.iso` | `BlyadLinux-i3.iso.part00`, `.part01` |
 
 Descarga las partes desde los
-[assets del Release v1.0](https://github.com/Lucifer5421/blyad-linux/releases/tag/v1.0).
+[assets del Release v1.1](https://github.com/Lucifer5421/blyad-linux/releases/tag/v1.1).
 El código fuente está en
 [GitHub](https://github.com/Lucifer5421/blyad-linux).
 

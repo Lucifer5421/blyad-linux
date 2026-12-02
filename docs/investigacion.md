@@ -228,7 +228,7 @@ constructora con `livemedia-creator --make-iso --no-virt` y los kickstarts
    publicadas. Cada ISO supera el límite de 2 GiB por asset de GitHub Releases,
    así que se divide en dos partes con `split -b 1500M` y se reensambla con
    `tools/reassemble-iso.sh` (o `cat ...part0* > ...iso`). Las ISOs no se
-   versionan en Git por su tamaño; se publican como assets del Release `v1.0` y
+   versionan en Git por su tamaño; se publican como assets del Release `v1.1` y
    se enlazan desde el blog en `otradistromas.io`.
 
 ## 7. Catálogo web y perfil visual (Versión A / niri)

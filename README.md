@@ -109,7 +109,7 @@ en base64) para que la ISO sea autocontenida y reproducible.
 
 Las ISOs terminadas son demasiado grandes para Git y cada una supera el límite
 de 2 GiB por asset de GitHub Releases, por lo que se publican **divididas en dos
-partes** como assets del Release `v1.0` y se listan en el blog
+partes** como assets del Release `v1.1` y se listan en el blog
 (`https://otradistromas.io/posts/descargas/`):
 
 | Versión | Partes | SHA-256 de la ISO completa |

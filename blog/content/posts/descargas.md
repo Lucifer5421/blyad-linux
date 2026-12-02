@@ -50,8 +50,20 @@ sha256sum -c SHA256SUMS    # sobre la ISO ya reensamblada
 
 | ISO completa | SHA-256 |
 | --- | --- |
-| `BlyadLinux-niri.iso` | `ec8ff5e59f50b056972e5fb4edecc0f8391eae6b9592624ddb196d63269d52c0` |
+| `BlyadLinux-niri.iso` | `08c220e60221d3180a196a81ca2ebaacebcab12b06f85e5742e5bf9323f661e8` |
 | `BlyadLinux-i3.iso` | `fdad444822fd1116132dc503e40f2f54936d2a716e8e4767bfb5bcc68f46cfaa` |
+
+## Catálogo de aplicaciones y perfil visual
+
+La edición A (niri) incluye `blyad-webapps`, un catálogo que muestra todas las
+herramientas para desarrollo web y **no instala nada opcional por su cuenta**:
+marca lo que quieras y confirma. Ábrelo con `Super+A`, desde fuzzel
+(**Aplicaciones web**) o con `blyad-webapps` en una terminal.
+
+También se precargan las configuraciones visuales de kitty, NvChad, fastfetch
+y cava, junto con la fuente Nerd **Cascadia Code NF**. La configuración de niri
+y los atajos `Super+A` / `Super+I` son los de la distro; el perfil del ZIP
+original no reemplaza los monitores ni el shell.
 
 ## Prueba rápida
 

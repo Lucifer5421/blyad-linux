@@ -51,6 +51,14 @@ wireplumber
 google-noto-sans-fonts
 dejavu-sans-fonts
 
+# Perfil visual (dotfiles de niri: kitty, nvim, fastfetch y cava)
+fastfetch
+cava
+cascadia-code-nf-fonts
+ripgrep
+fd-find
+unzip
+
 # Stack web (idéntico al grupo --group web de dev-setup.sh)
 nginx
 php

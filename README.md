@@ -54,6 +54,8 @@ Notas:
 | Semana 2 — entorno | ✅ rice niri/i3, stack web y blog local probados en la VM instalada |
 | Identidad / marca | ✅ 6 ejes en `docs/identidad.tex` + logo SVG/ASCII |
 | `dev-setup.sh` modular | ✅ `dnf` (grupos `web`, `editors`, `services`, `full`); corrige SELinux, FastCGI y `pg_hba` |
+| Catálogo web opcional | ✅ `blyad-webapps` (niri): muestra todo y solo instala lo marcado |
+| Perfil visual niri | ✅ kitty/NvChad/fastfetch/cava precargados; fuente Nerd y atajos intactos |
 | Configs niri / i3 | ✅ validadas con `niri validate` e `i3 -C`; se inyectan en la ISO |
 | `build.sh` | ✅ migrado a `livemedia-creator`; `--validate` pasa sin errores |
 | ISO A (niri) | ✅ Live ISO generada y verificada: arranca directo a niri sin login (Semana 3) |
@@ -72,15 +74,18 @@ Notas:
 ├── docs/
 │   ├── identidad.tex            # diseño conceptual (6 ejes)
 │   ├── investigacion.md         # netinst, WM y live ISO (pedido por el docente)
+│   ├── aplicaciones-web.md      # catálogo de apps para desarrollo web
 │   └── virtualbox.md            # apunte del host Arch y la VM Fedora
 ├── brand/                       # logo.svg + arte ASCII
 ├── config/niri/config.kdl       # Versión A (Wayland), se inyecta en la ISO
 ├── config/i3/config             # Versión B (X11), se inyecta en la ISO
+├── dotfiles/visual/.config/     # kitty, nvim, fastfetch y cava (Versión A)
 ├── iso/
 │   ├── kickstart/               # niri.ks, i3.ks y common.ks (Fedora)
 │   └── out/                     # ISOs terminadas, logs y SHA256SUMS
 ├── blog/                        # sitio Hugo (tema propio)
 ├── scripts/first-boot.sh        # asistente de primer arranque
+├── tools/blyad-webapps.sh       # catálogo interactivo de apps web (se inyecta)
 └── tools/install-dev-tools.sh   # instala Hugo + motor XeTeX (dnf o ~/.local/bin)
 ```
 
@@ -109,7 +114,7 @@ partes** como assets del Release `v1.0` y se listan en el blog
 
 | Versión | Partes | SHA-256 de la ISO completa |
 | --- | --- | --- |
-| A (niri / Wayland) | `BlyadLinux-niri.iso.part00`, `.part01` | `ec8ff5e59f50b056972e5fb4edecc0f8391eae6b9592624ddb196d63269d52c0` |
+| A (niri / Wayland) | `BlyadLinux-niri.iso.part00`, `.part01` | `08c220e60221d3180a196a81ca2ebaacebcab12b06f85e5742e5bf9323f661e8` |
 | B (i3 / X11) | `BlyadLinux-i3.iso.part00`, `.part01` | `fdad444822fd1116132dc503e40f2f54936d2a716e8e4767bfb5bcc68f46cfaa` |
 
 Reconstrucción y verificación:
@@ -127,6 +132,17 @@ Para probarlas sin grabar:
 qemu-system-x86_64 -m 4096 -cdrom BlyadLinux-niri.iso -boot d
 qemu-system-x86_64 -m 4096 -cdrom BlyadLinux-i3.iso -boot d
 ```
+
+También puedes verificar el contenido de una ISO sin arrancarla:
+
+```bash
+./tools/verify-live-iso.sh iso/out/BlyadLinux-niri.iso niri
+./tools/verify-live-iso.sh iso/out/BlyadLinux-i3.iso i3
+```
+
+En la edición A el verificador comprueba además el catálogo `blyad-webapps`,
+las entradas de fuzzel, los atajos `Super+A`/`Super+I`, el perfil visual
+(kitty, NvChad, fastfetch, cava) y la fuente Cascadia Code NF.
 
 En ambas, el arranque entra directo al WM sin pedir login. La verificación se
 hizo en VirtualBox: en A, `niri msg outputs` devuelve `Virtual-1 1280x800` y se
@@ -158,6 +174,38 @@ Grupos: `web`, `editors`, `services`, `full`. Diferencias respecto a la versión
 Arch: `dnf` en vez de `pacman`, `mariadb-server`/`postgresql-server`,
 `php-mysqlnd`/`php-pgsql`, `nodejs-npm`, `vim-enhanced`, `ranger` en vez de
 `yazi` (no está en Fedora 45) y **Podman** en vez de Docker.
+
+## Catálogo de aplicaciones web (Versión A / niri)
+
+La ISO no instala apps opcionales por su cuenta. El catálogo completo está en
+[`docs/aplicaciones-web.md`](docs/aplicaciones-web.md) y se abre con:
+
+```bash
+blyad-webapps            # menú: marcas lo que quieras instalar
+blyad-webapps --list     # ver todo sin instalar nada
+blyad-webapps --dry-run  # simular la instalación
+```
+
+En niri también está en `Super+A` y en fuzzel como **«Aplicaciones web»**.
+Todo lo marcado se instala con `dnf` desde los repos oficiales de Fedora 45; las
+aplicaciones externas (VSCodium, OpenCode, Bun, Deno, DBeaver, Postman) solo
+muestran instrucciones. Nada se ejecuta sin confirmación final.
+
+Para instalar en el disco, `Super+I` o `sudo liveinst` (la entrada propia abre
+kitty porque `liveinst.desktop` viene oculta). En la Live la contraseña
+temporal de sudo es `blyad`.
+
+## Perfil visual (Versión A / niri)
+
+La ISO incluye en `/home/blyad/.config` las configuraciones visuales de
+`niri-dotfiles-main.zip`: `kitty` (tema y pestañas powerline), `nvim` (NvChad),
+`fastfetch` y `cava`. También se instala la fuente Nerd **Cascadia Code NF**.
+
+No se copia el `config.kdl` del ZIP (fijaba monitores `eDP-1`/`HDMI-A-1` y
+dependía de DankMaterialShell), ni su `.zshrc`. La configuración de niri y los
+atajos `Super+A` / `Super+I` de la distro siguen siendo los verificados. Si la
+pre-sincronización de plugins de NvChad falla durante la construcción,
+`lazy.nvim` los descarga al abrir `nvim` por primera vez.
 
 ## Bienvenida en terminal
 

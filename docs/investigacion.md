@@ -230,3 +230,25 @@ constructora con `livemedia-creator --make-iso --no-virt` y los kickstarts
    `tools/reassemble-iso.sh` (o `cat ...part0* > ...iso`). Las ISOs no se
    versionan en Git por su tamaño; se publican como assets del Release `v1.0` y
    se enlazan desde el blog en `otradistromas.io`.
+
+## 7. Catálogo web y perfil visual (Versión A / niri)
+
+Estado: **en verificación** el 02/12/2026. Se añadió el catálogo interactivo
+`blyad-webapps` (Bash puro, sin `dialog`/`whiptail`), documentado en
+`docs/aplicaciones-web.md`. Muestra las herramientas por categorías, marca las
+incluidas y deja todas las opcionales desmarcadas; sólo ejecuta `dnf` con la
+selección confirmada. Los paquetes se validaron contra los repos de Fedora 45
+con `dnf repoquery` y las aplicaciones externas (VSCodium, OpenCode, Bun, Deno,
+DBeaver, Postman) únicamente muestran instrucciones. En la Live se comprobó una
+instalación real pequeña (`blyad-webapps --install just --yes`), que instaló
+`just` y `fzf` sin tocar el resto.
+
+También se incorporó el perfil visual de `niri-dotfiles-main.zip`: kitty,
+NvChad, fastfetch y cava en `/home/blyad/.config`, más la fuente Nerd
+`Cascadia Code NF`. Se descartó el `config.kdl` del ZIP porque fijaba monitores
+`eDP-1`/`HDMI-A-1` y dependía de DankMaterialShell, y su `.zshrc` por exigir
+Oh My Zsh y Powerlevel10k. La configuración de niri, los atajos `Super+A` /
+`Super+I` y las credenciales Live no cambian. Antes de recompilar se corrigió
+que los colores de `blyad-welcome` y `blyad-webapps` se imprimían como
+`\033[...]` literales; ahora usan secuencias ANSI reales y el catálogo se pagina
+con `less`.

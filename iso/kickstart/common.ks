@@ -14,8 +14,10 @@ echo '__NIRI_CONFIG_B64__' | base64 -d > /usr/local/share/blyad-linux/config/nir
 echo '__I3_CONFIG_B64__' | base64 -d > /usr/local/share/blyad-linux/config/i3/config
 echo '__DBTEST_B64__' | base64 -d > /usr/local/share/blyad-linux/web/dbtest.php
 echo '__WELCOME_B64__' | base64 -d > /usr/local/bin/blyad-welcome
+echo '__WEBAPPS_B64__' | base64 -d > /usr/local/bin/blyad-webapps
 chmod 0755 /usr/local/bin/dev-setup.sh
 chmod 0755 /usr/local/bin/blyad-welcome
+chmod 0755 /usr/local/bin/blyad-webapps
 chmod 0644 /usr/local/share/blyad-linux/config/niri/config.kdl
 chmod 0644 /usr/local/share/blyad-linux/config/i3/config
 chmod 0644 /usr/local/share/blyad-linux/web/dbtest.php
@@ -168,7 +170,46 @@ chown blyad:blyad /home/blyad/.config/picom/picom.conf
 install -d -m 0755 -o blyad -g blyad /home/blyad/.config/niri /home/blyad/.config/i3
 install -m 0644 -o blyad -g blyad /usr/local/share/blyad-linux/config/niri/config.kdl /home/blyad/.config/niri/config.kdl
 install -m 0644 -o blyad -g blyad /usr/local/share/blyad-linux/config/i3/config /home/blyad/.config/i3/config
+
+# Perfil visual del ZIP niri-dotfiles (solo Versión A): kitty, nvim, fastfetch
+# y cava. No se instala su config de niri ni su zsh; los atajos Super+A y
+# Super+I de la distro se mantienen intactos.
+if [ "__WM__" = niri ]; then
+  echo '__VISUAL_B64__' | base64 -d | tar -xz -C /home/blyad
+  chown -R blyad:blyad /home/blyad/.config/kitty /home/blyad/.config/nvim \
+    /home/blyad/.config/fastfetch /home/blyad/.config/cava
+  # Pre-sincroniza NvChad si hay red; si falla, lazy.nvim lo hará al abrir nvim.
+  runuser -u blyad -- env HOME=/home/blyad TERM=xterm-256color \
+    timeout 300 nvim --headless '+Lazy! sync' +qa! >/dev/null 2>&1 || true
+fi
 chown -R blyad:blyad /home/blyad
+
+# Entradas visibles en fuzzel (solo Versión A / niri): catálogo de apps web e
+# instalador. liveinst.desktop viene con NoDisplay=true, por eso se crea una
+# entrada propia que abre kitty para poder pedir sudo.
+if [ "__WM__" = niri ]; then
+  cat > /usr/share/applications/blyad-webapps.desktop <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Aplicaciones web
+Comment=Catálogo de desarrollo web (no instala nada por defecto)
+Exec=kitty -e blyad-webapps
+Icon=applications-development
+Terminal=false
+Categories=Development;
+EOF
+  cat > /usr/share/applications/blyad-instalar.desktop <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Instalar Блядь Linux
+Comment=Instalar la distro en el disco con Anaconda
+Exec=kitty -e sudo liveinst
+Icon=system-software-install
+Terminal=false
+Categories=System;
+EOF
+  chmod 0644 /usr/share/applications/blyad-webapps.desktop /usr/share/applications/blyad-instalar.desktop
+fi
 
 # 5) Bases de datos y phpMyAdmin con nginx + php-fpm
 # phpMyAdmin se instala aquí (no en %packages): Anaconda resuelve las

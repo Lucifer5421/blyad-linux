@@ -28,6 +28,8 @@ binds {
 
     Mod+T hotkey-overlay-title="Terminal" { spawn "kitty"; }
     Mod+D hotkey-overlay-title="Lanzador" { spawn "fuzzel"; }
+    Mod+A hotkey-overlay-title="Aplicaciones web" { spawn "kitty" "-e" "blyad-webapps"; }
+    Mod+I hotkey-overlay-title="Instalar en el disco" { spawn "kitty" "-e" "sudo" "liveinst"; }
     Mod+Q repeat=false { close-window; }
     Mod+Shift+E { quit; }
 

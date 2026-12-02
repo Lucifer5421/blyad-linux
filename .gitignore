@@ -4,6 +4,7 @@ iso/pkg-cache/
 blog/.hugo_build.lock
 iso/out/*.iso
 iso/out/*.iso.part*
+iso/out/*.iso.prev
 iso/out/*.log
 blog/public/
 blog/resources/

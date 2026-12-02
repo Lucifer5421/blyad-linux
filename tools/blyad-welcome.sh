@@ -24,7 +24,8 @@ if [ "$brief" -eq 0 ]; then
 fi
 
 if [ -t 1 ]; then
-  C='\033[1;33m'; D='\033[1;34m'; G='\033[0;32m'; R='\033[0m'; B='\033[1m'
+  C=$(printf '\033[1;33m'); D=$(printf '\033[1;34m'); G=$(printf '\033[0;32m')
+  R=$(printf '\033[0m'); B=$(printf '\033[1m')
 else
   C=''; D=''; G=''; R=''; B=''
 fi
@@ -74,6 +75,8 @@ ${B}Atajos de teclado${R} (Super = tecla Windows)
 ${G}niri${R} (Versión A, Wayland):
   Super+T          Terminal (kitty)
   Super+D          Lanzador (fuzzel)
+  Super+A          Catálogo de apps web (blyad-webapps)
+  Super+I          Instalar en el disco (Anaconda)
   Super+Shift+/    Mostrar todos los atajos
   Super+Q          Cerrar ventana
   Super+F          Maximizar columna
@@ -95,6 +98,12 @@ ${G}i3${R} (Versión B, X11):
   Super+Shift+E    Salir de i3
 
 Escribe ${B}blyad-welcome${R} para volver a ver esta pantalla.
+Aplicaciones web: ${B}blyad-webapps${R} (nada se instala sin marcarlo; ${B}--list${R} para ver el catálogo)
 Servicios web: ${B}http://localhost/${R}, ${B}/blog${R}, ${B}/phpmyadmin${R}, ${B}/dbtest.php${R}
 
 EOF
+
+if grep -qw 'rd.live.image' /proc/cmdline 2>/dev/null; then
+  printf 'Sesión %sLive%s: contraseña temporal %sblyad%s. Instalar en disco: %ssudo liveinst%s\n' \
+    "$G" "$R" "$B" "$R" "$B" "$R"
+fi

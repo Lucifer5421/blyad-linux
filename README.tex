@@ -81,6 +81,13 @@ sudo dnf -y install lorax pykickstart anaconda-tui qemu-kvm
     \begin{lstlisting}
 qemu-system-x86_64 -m 2048 -cdrom iso/out/BlyadLinux-niri.iso -boot d
     \end{lstlisting}
+  \item Verificar el contenido sin arrancar (edición A):
+    \begin{lstlisting}
+./tools/verify-live-iso.sh iso/out/BlyadLinux-niri.iso niri
+    \end{lstlisting}
+    Comprueba el catálogo \texttt{blyad-webapps}, las entradas de fuzzel, los
+    atajos \texttt{Super+A}/\texttt{Super+I}, el perfil visual y la fuente
+    Cascadia Code NF.
 \end{enumerate}
 
 Cada kickstart (\texttt{iso/kickstart/niri.ks} e \texttt{i3.ks}) describe los
@@ -99,6 +106,34 @@ sudo /usr/local/bin/dev-setup.sh --group web --dry-run
 Grupos disponibles: \texttt{web}, \texttt{editors}, \texttt{services},
 \texttt{full}. El script exige Fedora y usa \texttt{dnf -y install}; rechaza
 explícitamente una base Arch.
+
+\section{Catálogo de aplicaciones web (Versión A / niri)}
+La ISO no instala aplicaciones opcionales por su cuenta. El catálogo
+\texttt{/usr/local/bin/blyad-webapps} muestra todas las herramientas para
+desarrollo web con su estado (incluida, opcional o externa) y sólo ejecuta
+\texttt{dnf} con lo que el usuario marque y confirme:
+\begin{lstlisting}
+blyad-webapps            # menú interactivo
+blyad-webapps --list     # ver todo sin instalar nada
+blyad-webapps --dry-run  # simular la instalación
+\end{lstlisting}
+También se abre con \texttt{Super+A} y desde fuzzel como «Aplicaciones web».
+El detalle de paquetes verificados en Fedora~45 está en
+\texttt{docs/aplicaciones-web.md}. Las aplicaciones externas (VSCodium,
+OpenCode, Bun, Deno, DBeaver, Postman) únicamente muestran instrucciones.
+Para instalar en disco se usa \texttt{Super+I} o \texttt{sudo liveinst}; la
+entrada propia abre kitty porque \texttt{liveinst.desktop} viene oculta.
+
+\section{Perfil visual (Versión A / niri)}
+La ISO precarga en \texttt{/home/blyad/.config} las configuraciones visuales de
+\texttt{niri-dotfiles-main.zip}: kitty (tema y pestañas powerline), nvim
+(NvChad), fastfetch y cava. Se instala además la fuente Nerd
+\textbf{Cascadia Code NF}. No se copia el \texttt{config.kdl} del ZIP (fijaba
+monitores \texttt{eDP-1}/\texttt{HDMI-A-1} y dependía de DankMaterialShell) ni
+su \texttt{.zshrc}, de modo que la configuración de niri y los atajos
+\texttt{Super+A}/\texttt{Super+I} siguen intactos. Los plugins de NvChad se
+pre-sincronizan durante la construcción; si no hay red, \texttt{lazy.nvim} los
+descarga al abrir nvim por primera vez.
 
 \chapter{Blog dual}
 El blog local se sirve en \texttt{http://localhost/blog} mediante Nginx.

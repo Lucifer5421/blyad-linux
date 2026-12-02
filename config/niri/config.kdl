@@ -10,14 +10,60 @@ input {
 }
 
 layout {
-    gaps 8
+    gaps 10
     center-focused-column "on-overflow"
     default-column-width { proportion 0.5; }
-    focus-ring {
+    border {
         width 3
-        active-color "#f59e0b"
-        inactive-color "#38bdf8"
+        active-color "#ffb59d"
+        inactive-color "#53433f"
     }
+    focus-ring {
+        off
+    }
+}
+
+// Transparencia y esquinas redondeadas al estilo ML4W.
+window-rule {
+    geometry-corner-radius 10
+    clip-to-geometry true
+    opacity 0.92
+}
+
+// Ventanas flotantes (reglas adaptadas de ML4W).
+window-rule {
+    match app-id="org.pulseaudio.pavucontrol"
+    open-floating true
+}
+
+window-rule {
+    match app-id="blueman-manager"
+    open-floating true
+}
+
+window-rule {
+    match app-id="nm-connection-editor"
+    open-floating true
+}
+
+window-rule {
+    match app-id="qalculate-gtk"
+    open-floating true
+}
+
+window-rule {
+    match app-id="waypaper"
+    open-floating true
+}
+
+window-rule {
+    match title="^(Picture-in-Picture)$"
+    open-floating true
+}
+
+window-rule {
+    match title="ChatGPT.*"
+    open-floating true
 }
 
 prefer-no-csd
@@ -27,7 +73,8 @@ binds {
     Mod+Shift+Slash { show-hotkey-overlay; }
 
     Mod+T hotkey-overlay-title="Terminal" { spawn "kitty"; }
-    Mod+D hotkey-overlay-title="Lanzador" { spawn "fuzzel"; }
+    Mod+D hotkey-overlay-title="Buscador" { spawn "rofi" "-show" "drun" "-replace" "-i"; }
+    Mod+Space hotkey-overlay-title="Lanzador" { spawn "fuzzel"; }
     Mod+A hotkey-overlay-title="Aplicaciones web" { spawn "kitty" "-e" "blyad-webapps"; }
     Mod+I hotkey-overlay-title="Instalar en el disco" { spawn "kitty" "-e" "sudo" "liveinst"; }
     Mod+Q repeat=false { close-window; }

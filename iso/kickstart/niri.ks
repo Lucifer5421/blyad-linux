@@ -41,6 +41,7 @@ sudo
 niri
 waybar
 fuzzel
+rofi
 kitty
 dbus-broker
 xdg-desktop-portal
@@ -50,8 +51,10 @@ pipewire
 wireplumber
 google-noto-sans-fonts
 dejavu-sans-fonts
+papirus-icon-theme
+pavucontrol
 
-# Perfil visual (dotfiles de niri: kitty, nvim, fastfetch y cava)
+# Perfil visual (kitty, nvim, fastfetch, cava y rofi)
 fastfetch
 cava
 cascadia-code-nf-fonts

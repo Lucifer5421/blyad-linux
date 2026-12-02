@@ -29,8 +29,10 @@ if [[ "$WM" = niri ]]; then
     home/blyad/.config/nvim/init.lua
     home/blyad/.config/fastfetch/config.jsonc
     home/blyad/.config/cava/config
-    usr/bin/fastfetch usr/bin/cava usr/bin/fd
+    usr/bin/fastfetch usr/bin/cava usr/bin/fd usr/bin/rofi usr/bin/pavucontrol
     usr/share/fonts/cascadia-code-nf-fonts/CascadiaCodeNF-Regular.otf
+    home/blyad/.config/rofi/config.rasi
+    home/blyad/.config/rofi/colors.rasi
   )
 fi
 unsquashfs -f -d "$TMP/root" "$TMP/squashfs.img" "${extract[@]}" >/dev/null 2>&1 || true
@@ -84,14 +86,22 @@ if [[ "$WM" = niri ]]; then
   check "entrada del instalador en fuzzel" 'Name=Instalar' usr/share/applications/blyad-instalar.desktop
   check "atajo Super+A abre el catálogo" 'Mod\+A[^}]*blyad-webapps' home/blyad/.config/niri/config.kdl
   check "atajo Super+I abre el instalador" 'Mod\+I[^}]*liveinst' home/blyad/.config/niri/config.kdl
+  check "atajo Super+D abre rofi" 'Mod\+D[^}]*rofi' home/blyad/.config/niri/config.kdl
+  check "regla de bordes" 'border \{' home/blyad/.config/niri/config.kdl
+  check "regla de transparencia" 'opacity 0\.' home/blyad/.config/niri/config.kdl
+  check "regla de esquinas" 'geometry-corner-radius' home/blyad/.config/niri/config.kdl
   check_file "perfil kitty" home/blyad/.config/kitty/kitty.conf
   check "kitty usa Cascadia Code NF" 'font_family Cascadia Code NF' home/blyad/.config/kitty/kitty.conf
   check_file "perfil NvChad" home/blyad/.config/nvim/init.lua
   check_file "perfil fastfetch" home/blyad/.config/fastfetch/config.jsonc
   check_file "perfil cava" home/blyad/.config/cava/config
+  check_file "perfil rofi" home/blyad/.config/rofi/config.rasi
+  check_file "colores rofi" home/blyad/.config/rofi/colors.rasi
   check_file "binario fastfetch" usr/bin/fastfetch
   check_file "binario cava" usr/bin/cava
   check_file "binario fd-find" usr/bin/fd
+  check_file "binario rofi" usr/bin/rofi
+  check_file "binario pavucontrol" usr/bin/pavucontrol
   check_file "fuente Cascadia Code NF" usr/share/fonts/cascadia-code-nf-fonts/CascadiaCodeNF-Regular.otf
 else
   check "autologin en tty1" 'autologin blyad' etc/systemd/system/getty@tty1.service.d/autologin.conf

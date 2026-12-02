@@ -171,13 +171,17 @@ install -d -m 0755 -o blyad -g blyad /home/blyad/.config/niri /home/blyad/.confi
 install -m 0644 -o blyad -g blyad /usr/local/share/blyad-linux/config/niri/config.kdl /home/blyad/.config/niri/config.kdl
 install -m 0644 -o blyad -g blyad /usr/local/share/blyad-linux/config/i3/config /home/blyad/.config/i3/config
 
-# Perfil visual (solo Versión A): kitty, nvim, fastfetch, cava y rofi.
-# No se copia la config de niri del ZIP ni su zsh; los atajos propios de
-# Блядь Linux se mantienen en config/niri/config.kdl.
+# Perfil visual completo ML4W adaptado (solo Versión A): se extrae en /home/blyad.
+# No se pisa la config de niri propia de Блядь Linux ni la configuración de zsh;
+# los atajos propios se mantienen en config/niri/config.kdl.
 if [ "__WM__" = niri ]; then
   echo '__VISUAL_B64__' | base64 -d | tar -xz -C /home/blyad
+  # Restaurar config niri de la distro (por si el zip trae hypr/ml4w)
+  install -d -m 0755 -o blyad -g blyad /home/blyad/.config/niri
+  install -m 0644 -o blyad -g blyad /usr/local/share/blyad-linux/config/niri/config.kdl /home/blyad/.config/niri/config.kdl
+  chown -R blyad:blyad /home/blyad/.config /home/blyad/.bashrc /home/blyad/.gtkrc-2.0 /home/blyad/.Xresources 2>/dev/null || true
   chown -R blyad:blyad /home/blyad/.config/kitty /home/blyad/.config/nvim \
-    /home/blyad/.config/fastfetch /home/blyad/.config/cava /home/blyad/.config/rofi
+    /home/blyad/.config/fastfetch /home/blyad/.config/cava /home/blyad/.config/rofi 2>/dev/null || true
   # Pre-sincroniza NvChad si hay red; si falla, lazy.nvim lo hará al abrir nvim.
   runuser -u blyad -- env HOME=/home/blyad TERM=xterm-256color \
     timeout 300 nvim --headless '+Lazy! sync' +qa! >/dev/null 2>&1 || true

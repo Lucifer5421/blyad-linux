@@ -88,7 +88,7 @@ b64() { base64 -w0 "$1"; }
 generate_kickstart() {
   local variant="$1" common_out="$BUILD_DIR/common-$variant.ks" full="$BUILD_DIR/$variant-full.ks" flat="$BUILD_DIR/$variant.ks"
   local visual_tar="$BUILD_DIR/visual-dotfiles.tar.gz"
-  tar -C "$ROOT_DIR/dotfiles/visual" -czf "$visual_tar" .config
+  tar -C "$ROOT_DIR/dotfiles/visual" -czf "$visual_tar" .
   sed \
     -e "s|__DEV_SETUP_B64__|$(b64 "$ROOT_DIR/dev-setup.sh")|g" \
     -e "s|__NIRI_CONFIG_B64__|$(b64 "$ROOT_DIR/config/niri/config.kdl")|g" \

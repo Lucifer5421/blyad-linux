@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="es-ES">
+<head><script src="/livereload.js?mindelay=10&amp;v=2&amp;port=1313&amp;path=livereload" data-no-instant defer></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Descargas · Блядь Linux</title>
+  <meta name="description" content="Tu entorno, igual en todas partes — distro Fedora &#43; niri/i3">
+  <style>
+    :root { color-scheme: dark; --amber:#f59e0b; --sky:#38bdf8; --bg:#0b1020; --fg:#e5e7eb; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--fg);
+      font:16px/1.65 system-ui,-apple-system,"DejaVu Sans",sans-serif; }
+    a { color:var(--sky); text-decoration:none; }
+    a:hover { color:var(--amber); }
+    header { border-bottom:1px solid #1f2937; padding:1rem 1.25rem; display:flex;
+      align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; }
+    .brand { font-weight:800; font-size:1.2rem; color:var(--amber); letter-spacing:.03em; }
+    nav a { margin-left:1.1rem; }
+    main, footer { max-width:760px; margin:0 auto; padding:2rem 1.25rem; }
+    footer { border-top:1px solid #1f2937; color:#9ca3af; font-size:.9rem; }
+    h1 { color:var(--amber); line-height:1.2; }
+    h2 { margin-top:2.4rem; color:var(--sky); }
+    .hero { padding:2.5rem 0 1rem; }
+    .hero p { font-size:1.15rem; color:#cbd5e1; }
+    .post { display:block; padding:.85rem 0; border-bottom:1px solid #1f2937; }
+    .post .date { color:#64748b; font-size:.85rem; }
+    .badge { display:inline-block; border:1px solid var(--amber); color:var(--amber);
+      border-radius:999px; padding:.15rem .7rem; font-size:.8rem; margin-right:.4rem; }
+    code, pre { background:#111827; border-radius:6px; padding:.15rem .4rem; }
+    pre { padding:1rem; overflow-x:auto; }
+  </style>
+</head>
+<body>
+  <header>
+    <span class="brand">БЛЯДЬ Linux</span>
+    <nav>
+      <a href="/">Inicio</a><a href="/posts/">Proyecto</a><a href="/posts/descargas/">Descargas</a>
+    </nav>
+  </header>
+  <main>
+<article>
+  <h1>Descargas</h1>
+  <p class="date">26 de enero de 2026 · Блядь Linux</p>
+  <h1 id="descargas">Descargas</h1>
+<p>Блядь Linux es una distribución <strong>no independiente</strong> basada en Fedora 45.
+Ambas ediciones arrancan directo al Window Manager, sin pantalla de login.</p>
+<h2 id="-descargar-la-iso">⬇️ Descargar la ISO</h2>
+<h3 id="blyadlinux-niriiso--versión-a-niri--wayland">BlyadLinux-niri.iso — versión A (niri / Wayland)</h3>
+<ul>
+<li><strong>Tamaño:</strong> ~3.4 GB</li>
+<li><strong>SHA-256:</strong> <code>f94c3216df8bdc1e3a161a23440140940d0b09f43e54554c7629a075d138754c</code></li>
+<li><strong>Descarga:</strong> <a href="https://github.com/Lucifer5421/blyad-linux/releases/tag/v1.1">BlyadLinux-niri.iso en el Release v1.1</a></li>
+</ul>
+<h3 id="blyadlinux-i3iso--versión-b-i3--x11">BlyadLinux-i3.iso — versión B (i3 / X11)</h3>
+<ul>
+<li><strong>Tamaño:</strong> ~2.1 GB</li>
+<li><strong>SHA-256:</strong> <code>fdad444822fd1116132dc503e40f2f54936d2a716e8e4767bfb5bcc68f46cfaa</code></li>
+<li><strong>Descarga:</strong> <a href="https://github.com/Lucifer5421/blyad-linux/releases/tag/v1.1">BlyadLinux-i3.iso en el Release v1.1</a></li>
+</ul>
+<table>
+	<thead>
+			<tr>
+					<th>Edición</th>
+					<th>Window Manager</th>
+					<th>ISO</th>
+					<th>Partes</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>A</td>
+					<td>niri (Wayland)</td>
+					<td><code>BlyadLinux-niri.iso</code></td>
+					<td><code>BlyadLinux-niri.iso.part00</code>, <code>.part01</code></td>
+			</tr>
+			<tr>
+					<td>B</td>
+					<td>i3 (X11)</td>
+					<td><code>BlyadLinux-i3.iso</code></td>
+					<td><code>BlyadLinux-i3.iso.part00</code>, <code>.part01</code></td>
+			</tr>
+	</tbody>
+</table>
+<p>Descarga las partes desde los
+<a href="https://github.com/Lucifer5421/blyad-linux/releases/tag/v1.1">assets del Release v1.1</a>.
+El código fuente está en
+<a href="https://github.com/Lucifer5421/blyad-linux">GitHub</a>.</p>
+<blockquote>
+<p>GitHub limita cada asset de un Release a 2 GiB. Las ISOs superan ese límite
+por poco, por eso se publican divididas en dos partes.</p>
+</blockquote>
+<h2 id="reconstruir-la-iso">Reconstruir la ISO</h2>
+<p>En Linux, con las dos partes en el mismo directorio:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>cat BlyadLinux-niri.iso.part0* &gt; BlyadLinux-niri.iso
+</span></span><span style="display:flex;"><span>cat BlyadLinux-i3.iso.part0* &gt; BlyadLinux-i3.iso
+</span></span></code></pre></div><p>También puedes usar el script del repo:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>./tools/reassemble-iso.sh BlyadLinux-niri.iso .
+</span></span></code></pre></div><h2 id="verificación">Verificación</h2>
+<p>El repo incluye <code>iso/out/SHA256SUMS</code> (ISOs completas) e
+<code>iso/out/SHA256SUMS.parts</code> (partes descargadas). Verifica antes de usar:</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>sha256sum -c SHA256SUMS.parts
+</span></span><span style="display:flex;"><span>sha256sum -c SHA256SUMS    <span style="color:#75715e"># sobre la ISO ya reensamblada</span>
+</span></span></code></pre></div><table>
+	<thead>
+			<tr>
+					<th>ISO completa</th>
+					<th>SHA-256</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><code>BlyadLinux-niri.iso</code></td>
+					<td><code>f94c3216df8bdc1e3a161a23440140940d0b09f43e54554c7629a075d138754c</code></td>
+			</tr>
+			<tr>
+					<td><code>BlyadLinux-i3.iso</code></td>
+					<td><code>fdad444822fd1116132dc503e40f2f54936d2a716e8e4767bfb5bcc68f46cfaa</code></td>
+			</tr>
+	</tbody>
+</table>
+<h2 id="catálogo-de-aplicaciones-y-perfil-visual">Catálogo de aplicaciones y perfil visual</h2>
+<p>La edición A (niri) incluye <code>blyad-webapps</code>, un catálogo que muestra todas las
+herramientas para desarrollo web y <strong>no instala nada opcional por su cuenta</strong>:
+marca lo que quieras y confirma. Ábrelo con <code>Super+A</code>, desde fuzzel
+(<strong>Aplicaciones web</strong>) o con <code>blyad-webapps</code> en una terminal.</p>
+<p>También se precargan las configuraciones visuales de kitty, NvChad, fastfetch
+y cava, junto con la fuente Nerd <strong>Cascadia Code NF</strong>. La configuración de niri
+y los atajos <code>Super+A</code> / <code>Super+I</code> son los de la distro; el perfil del ZIP
+original no reemplaza los monitores ni el shell.</p>
+<h2 id="prueba-rápida">Prueba rápida</h2>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>qemu-system-x86_64 -m <span style="color:#ae81ff">4096</span> -cdrom BlyadLinux-niri.iso -boot d
+</span></span><span style="display:flex;"><span>qemu-system-x86_64 -m <span style="color:#ae81ff">4096</span> -cdrom BlyadLinux-i3.iso -boot d
+</span></span></code></pre></div><p>Tras 5 segundos de pantalla de bienvenida aparece directamente niri o i3, sin
+login. En cualquier terminal escribe <code>blyad-welcome</code> para ver el logo, los datos
+del sistema y los atajos de teclado de ambos Window Managers.</p>
+<h3 id="usuario-y-contraseña">Usuario y contraseña</h3>
+<p><code>blyad</code> / <code>blyad</code> es una contraseña <strong>temporal de la sesión Live</strong> (se crea en
+RAM al arrancar para permitir la verificación por SSH). La imagen no guarda esa
+contraseña: la cuenta va bloqueada. Al instalar, Anaconda te pide crear tu
+usuario y tu contraseña; en el primer arranque del sistema instalado se elimina
+la cuenta live y se desactiva <code>sshd</code>. <strong>No hay credenciales por defecto en el
+sistema instalado.</strong></p>
+<h2 id="requisitos-mínimos">Requisitos mínimos</h2>
+<p>x86_64, 2 núcleos, 2 GB de RAM (4 GB recomendados), 1024×768, 8 GB para la ISO
+y 20 GB para el sistema instalado. En VirtualBox usa VMSVGA con 128 MB de VRAM:
+para la versión A (niri) <strong>activa la aceleración 3D</strong>; sin ella no hay salidas
+DRM y la pantalla queda negra. La versión B (i3) funciona con 3D desactivado.</p>
+
+</article>
+<p><a href="/posts/">← Volver a las entradas</a></p>
+</main>
+  <footer>
+    Блядь Linux · Tu entorno, igual en todas partes ·
+    <a href="https://github.com/Lucifer5421/blyad-linux">Código fuente</a>
+  </footer>
+</body>
+</html>

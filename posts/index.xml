@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>Posts on Блядь Linux</title>
+		<link>http://localhost:1313/posts/</link>
+		<description>Recent content in Posts on Блядь Linux</description>
+		<generator>Hugo</generator>
+		<language>es-ES</language>
+		
+		
+		
+		
+			<lastBuildDate>Thu, 26 Nov 2026 00:00:00 +0000</lastBuildDate>
+		
+			<atom:link href="http://localhost:1313/posts/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>Descargas</title>
+				<link>http://localhost:1313/posts/descargas/</link>
+				<pubDate>Thu, 26 Nov 2026 00:00:00 +0000</pubDate>
+				<guid>http://localhost:1313/posts/descargas/</guid>
+				<description>&lt;h1 id=&#34;descargas&#34;&gt;Descargas&lt;/h1&gt;&#xA;&lt;p&gt;Блядь Linux es una distribución &lt;strong&gt;no independiente&lt;/strong&gt; basada en Fedora 45.&#xA;Ambas ediciones arrancan directo al Window Manager, sin pantalla de login.&lt;/p&gt;&#xA;&lt;table&gt;&#xA;&#x9;&lt;thead&gt;&#xA;&#x9;&#x9;&#x9;&lt;tr&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;th&gt;Edición&lt;/th&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;th&gt;Window Manager&lt;/th&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;th&gt;ISO&lt;/th&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;th&gt;Partes&lt;/th&gt;&#xA;&#x9;&#x9;&#x9;&lt;/tr&gt;&#xA;&#x9;&lt;/thead&gt;&#xA;&#x9;&lt;tbody&gt;&#xA;&#x9;&#x9;&#x9;&lt;tr&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;A&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;niri (Wayland)&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;&lt;code&gt;BlyadLinux-niri.iso&lt;/code&gt;&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;&lt;code&gt;BlyadLinux-niri.iso.part00&lt;/code&gt;, &lt;code&gt;.part01&lt;/code&gt;&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&lt;/tr&gt;&#xA;&#x9;&#x9;&#x9;&lt;tr&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;B&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;i3 (X11)&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;&lt;code&gt;BlyadLinux-i3.iso&lt;/code&gt;&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&#x9;&#x9;&lt;td&gt;&lt;code&gt;BlyadLinux-i3.iso.part00&lt;/code&gt;, &lt;code&gt;.part01&lt;/code&gt;&lt;/td&gt;&#xA;&#x9;&#x9;&#x9;&lt;/tr&gt;&#xA;&#x9;&lt;/tbody&gt;&#xA;&lt;/table&gt;&#xA;&lt;p&gt;Descarga las partes desde los&#xA;&lt;a href=&#34;https://github.com/Lucifer5421/blyad-linux/releases/tag/v1.1&#34;&gt;assets del Release v1.1&lt;/a&gt;.&#xA;El código fuente está en&#xA;&lt;a href=&#34;https://github.com/Lucifer5421/blyad-linux&#34;&gt;GitHub&lt;/a&gt;.&lt;/p&gt;&#xA;&lt;blockquote&gt;&#xA;&lt;p&gt;GitHub limita cada asset de un Release a 2 GiB. Las ISOs superan ese límite&#xA;por poco, por eso se publican divididas en dos partes.&lt;/p&gt;&#xA;&lt;/blockquote&gt;</description>
+			</item>
+			<item>
+				<title>Bienvenido a Блядь Linux</title>
+				<link>http://localhost:1313/posts/bienvenida/</link>
+				<pubDate>Mon, 23 Nov 2026 00:00:00 +0000</pubDate>
+				<guid>http://localhost:1313/posts/bienvenida/</guid>
+				<description>&lt;h1 id=&#34;bienvenido&#34;&gt;Bienvenido&lt;/h1&gt;&#xA;&lt;p&gt;Блядь Linux nace para resolver un problema concreto: configurar el mismo entorno&#xA;de desarrollo una y otra vez. La respuesta es un único script modular, dos&#xA;Window Managers (niri en Wayland e i3 en X11) y documentación que se genera junto&#xA;con el sistema.&lt;/p&gt;&#xA;&lt;p&gt;Avance previsto:&lt;/p&gt;&#xA;&lt;ol&gt;&#xA;&lt;li&gt;Semana 1: identidad, decisión de base Fedora 45, investigación y dominio &lt;code&gt;.io&lt;/code&gt;.&lt;/li&gt;&#xA;&lt;li&gt;Semana 2: rice (niri/i3) y stack web sobre el sistema instalado.&lt;/li&gt;&#xA;&lt;li&gt;Semana 3: ISOs Live A (niri) y B (i3) con &lt;code&gt;livemedia-creator&lt;/code&gt; + kickstart.&lt;/li&gt;&#xA;&lt;li&gt;Semana 4: instalación con Anaconda, persistencia y despliegue del blog.&lt;/li&gt;&#xA;&lt;/ol&gt;</description>
+			</item>
+	</channel>
+</rss>

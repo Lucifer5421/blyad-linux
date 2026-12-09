@@ -76,6 +76,7 @@ ${G}niri${R} (Versión A, Wayland):
   Super+T          Terminal (kitty)
   Super+D          Lanzador (fuzzel)
   Super+A          Catálogo de apps web (blyad-webapps)
+  Super+,          Ajustes (Wi-Fi, Bluetooth, sonido...)
   Super+I          Instalar en el disco (Anaconda)
   Super+Shift+/    Mostrar todos los atajos
   Super+Q          Cerrar ventana

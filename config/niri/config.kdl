@@ -10,74 +10,38 @@ input {
 }
 
 layout {
-    gaps 10
+    gaps 8
     center-focused-column "on-overflow"
     default-column-width { proportion 0.5; }
-    border {
-        width 3
-        active-color "#ffb59d"
-        inactive-color "#53433f"
-    }
     focus-ring {
-        off
+        width 3
+        active-color "#f59e0b"
+        inactive-color "#38bdf8"
     }
-}
-
-// Transparencia y esquinas redondeadas al estilo ML4W.
-window-rule {
-    geometry-corner-radius 10
-    clip-to-geometry true
-    opacity 0.92
-    draw-border-with-background false
-}
-
-// Ventanas flotantes (reglas adaptadas de ML4W).
-window-rule {
-    match app-id="org.pulseaudio.pavucontrol"
-    open-floating true
-}
-
-window-rule {
-    match app-id="blueman-manager"
-    open-floating true
-}
-
-window-rule {
-    match app-id="nm-connection-editor"
-    open-floating true
-}
-
-window-rule {
-    match app-id="qalculate-gtk"
-    open-floating true
-}
-
-window-rule {
-    match app-id="waypaper"
-    open-floating true
-}
-
-window-rule {
-    match title="^(Picture-in-Picture)$"
-    open-floating true
-}
-
-window-rule {
-    match title="ChatGPT.*"
-    open-floating true
 }
 
 prefer-no-csd
 spawn-at-startup "waybar"
+spawn-at-startup "nm-applet" "--indicator"
+spawn-at-startup "blueman-applet"
+// Wallpaper: lo gestiona skwd-wall (skwd-walld). Las 10 imágenes están en ~/Pictures/Wallpapers.
+// Fondo por defecto al arrancar la Live (la sesión Live no persiste selecciones entre reinicios).
+spawn-at-startup "sh" "-c" "for i in 1 2 3 4 5 6; do /usr/bin/skwd-helm apply /home/blyad/Pictures/Wallpapers/run.jpg >/tmp/skwd-default-wall.log 2>&1 && exit 0; sleep 2; done"
+
+window-rule {
+    geometry-corner-radius 12
+    clip-to-geometry true
+}
 
 binds {
     Mod+Shift+Slash { show-hotkey-overlay; }
 
     Mod+T hotkey-overlay-title="Terminal" { spawn "kitty"; }
-    Mod+D hotkey-overlay-title="Buscador" { spawn "rofi" "-show" "drun" "-replace" "-i"; }
-    Mod+Space hotkey-overlay-title="Lanzador" { spawn "fuzzel"; }
-    Mod+S hotkey-overlay-title="Panel de control" { spawn "sh" "-c" "$HOME/.local/bin/niri-control-panel"; }
-    Mod+A hotkey-overlay-title="Aplicaciones web" { spawn "kitty" "-e" "blyad-webapps"; }
+    Mod+D hotkey-overlay-title="Lanzador" { spawn "sh" "-c" "pkill -x fuzzel || exec fuzzel"; }
+    Mod+Ctrl+W hotkey-overlay-title="Wallpaper" { spawn "sh" "-c" "pkill -x skwd-wall-v2 || exec skwd-wall-v2"; }
+    Mod+E hotkey-overlay-title="Archivos" { spawn "sh" "-c" "pkill -x thunar || exec thunar"; }
+    Mod+A hotkey-overlay-title="Aplicaciones web" { spawn "/usr/local/bin/blyad-webapps"; }
+    Mod+Comma hotkey-overlay-title="Ajustes" { spawn "/usr/local/bin/blyad-settings"; }
     Mod+I hotkey-overlay-title="Instalar en el disco" { spawn "kitty" "-e" "sudo" "liveinst"; }
     Mod+Q repeat=false { close-window; }
     Mod+Shift+E { quit; }

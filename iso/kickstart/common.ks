@@ -14,10 +14,18 @@ echo '__NIRI_CONFIG_B64__' | base64 -d > /usr/local/share/blyad-linux/config/nir
 echo '__I3_CONFIG_B64__' | base64 -d > /usr/local/share/blyad-linux/config/i3/config
 echo '__DBTEST_B64__' | base64 -d > /usr/local/share/blyad-linux/web/dbtest.php
 echo '__WELCOME_B64__' | base64 -d > /usr/local/bin/blyad-welcome
-echo '__WEBAPPS_B64__' | base64 -d > /usr/local/bin/blyad-webapps
+echo '__WEBAPPS_CLI_B64__' | base64 -d > /usr/local/bin/blyad-webapps-cli
+echo '__WEBAPPS_GUI_B64__' | base64 -d > /usr/local/bin/blyad-webapps-gui
+echo '__WEBAPPS_WRAPPER_B64__' | base64 -d > /usr/local/bin/blyad-webapps
+echo '__PERSIST_B64__' | base64 -d > /usr/local/bin/blyad-persist
+echo '__SETTINGS_B64__' | base64 -d > /usr/local/bin/blyad-settings
 chmod 0755 /usr/local/bin/dev-setup.sh
 chmod 0755 /usr/local/bin/blyad-welcome
+chmod 0755 /usr/local/bin/blyad-webapps-cli
+chmod 0755 /usr/local/bin/blyad-webapps-gui
 chmod 0755 /usr/local/bin/blyad-webapps
+chmod 0755 /usr/local/bin/blyad-persist
+chmod 0755 /usr/local/bin/blyad-settings
 chmod 0644 /usr/local/share/blyad-linux/config/niri/config.kdl
 chmod 0644 /usr/local/share/blyad-linux/config/i3/config
 chmod 0644 /usr/local/share/blyad-linux/web/dbtest.php
@@ -167,6 +175,30 @@ backend = "xrender";
 EOF
 chown blyad:blyad /home/blyad/.config/picom/picom.conf
 
+# Carpetas de usuario por defecto (Descargas, Documentos, Música, Imágenes, Vídeos...)
+# para que la Live y el sistema instalado (vía /etc/skel) las traigan como cualquier distro.
+install -d -m 0755 /etc/skel/.config
+cat > /etc/skel/.config/user-dirs.dirs <<'EOF'
+XDG_DESKTOP_DIR="$HOME/Desktop"
+XDG_DOWNLOAD_DIR="$HOME/Downloads"
+XDG_TEMPLATES_DIR="$HOME/Templates"
+XDG_PUBLICSHARE_DIR="$HOME/Public"
+XDG_DOCUMENTS_DIR="$HOME/Documents"
+XDG_MUSIC_DIR="$HOME/Music"
+XDG_PICTURES_DIR="$HOME/Pictures"
+XDG_VIDEOS_DIR="$HOME/Videos"
+EOF
+cat > /etc/skel/.config/user-dirs.locale <<'EOF'
+en_US
+EOF
+for d in Desktop Downloads Templates Public Documents Music Pictures Videos; do
+  install -d -m 0755 "/etc/skel/$d"
+  install -d -m 0755 -o blyad -g blyad "/home/blyad/$d"
+done
+install -d -m 0755 -o blyad -g blyad /home/blyad/.config
+install -m 0644 -o blyad -g blyad /etc/skel/.config/user-dirs.dirs /home/blyad/.config/user-dirs.dirs
+install -m 0644 -o blyad -g blyad /etc/skel/.config/user-dirs.locale /home/blyad/.config/user-dirs.locale
+
 install -d -m 0755 -o blyad -g blyad /home/blyad/.config/niri /home/blyad/.config/i3
 install -m 0644 -o blyad -g blyad /usr/local/share/blyad-linux/config/niri/config.kdl /home/blyad/.config/niri/config.kdl
 install -m 0644 -o blyad -g blyad /usr/local/share/blyad-linux/config/i3/config /home/blyad/.config/i3/config
@@ -179,12 +211,50 @@ if [ "__WM__" = niri ]; then
   # Restaurar config niri de la distro (por si el zip trae hypr/ml4w)
   install -d -m 0755 -o blyad -g blyad /home/blyad/.config/niri
   install -m 0644 -o blyad -g blyad /usr/local/share/blyad-linux/config/niri/config.kdl /home/blyad/.config/niri/config.kdl
+  # Fondos de pantalla incluidos en dotfiles/visual/Pictures/Wallpapers
+  install -d -m 0755 -o blyad -g blyad /home/blyad/Pictures/Wallpapers
+  chown -R blyad:blyad /home/blyad/Pictures 2>/dev/null || true
+  # skwd-wall: daemon de wallpaper (reemplaza swaybg). Habilitado para el usuario blyad.
+  install -d -m 0755 /home/blyad/.config/systemd/user/default.target.wants
+  ln -sfn /usr/lib/systemd/user/skwd-walld.service \
+    /home/blyad/.config/systemd/user/default.target.wants/skwd-walld.service
   chown -R blyad:blyad /home/blyad/.config /home/blyad/.bashrc /home/blyad/.gtkrc-2.0 /home/blyad/.Xresources 2>/dev/null || true
   chown -R blyad:blyad /home/blyad/.config/kitty /home/blyad/.config/nvim \
-    /home/blyad/.config/fastfetch /home/blyad/.config/cava /home/blyad/.config/rofi 2>/dev/null || true
+    /home/blyad/.config/fastfetch /home/blyad/.config/cava /home/blyad/.config/rofi \
+    /home/blyad/.config/waybar /home/blyad/.config/systemd 2>/dev/null || true
   # Pre-sincroniza NvChad si hay red; si falla, lazy.nvim lo hará al abrir nvim.
   runuser -u blyad -- env HOME=/home/blyad TERM=xterm-256color \
     timeout 300 nvim --headless '+Lazy! sync' +qa! >/dev/null 2>&1 || true
+fi
+# Propagar el perfil visual/base al sistema instalado (el usuario real se crea
+# desde /etc/skel al instalar; el usuario live 'blyad' se elimina en firstboot).
+if [ "__WM__" = niri ]; then
+  install -d -m 0755 /etc/skel/.config
+  cp -a /home/blyad/.config/. /etc/skel/.config/ 2>/dev/null || true
+  cp -a /home/blyad/.bashrc /home/blyad/.bash_profile /home/blyad/.gtkrc-2.0 /home/blyad/.Xresources /etc/skel/ 2>/dev/null || true
+  cp -a /home/blyad/.zshrc /etc/skel/ 2>/dev/null || true
+  # Fondos y carpetas de usuario en el skel (sin sobreescribir configs ya copiadas)
+  for d in Desktop Downloads Templates Public Documents Music Pictures Videos; do
+    install -d -m 0755 "/etc/skel/$d"
+  done
+  cp -a /home/blyad/Pictures/Wallpapers/. /etc/skel/Pictures/Wallpapers/ 2>/dev/null || true
+  # El tar visual puede sobrescribir .bashrc; asegurar bloque de bienvenida.
+  for rc in /home/blyad/.bashrc /etc/skel/.bashrc; do
+    if [ -f "$rc" ] && ! grep -q 'BLYAD_WELCOME_SHOWN' "$rc" 2>/dev/null; then
+      cat >> "$rc" <<'BLYADEOF'
+
+# Блядь Linux: pantalla de bienvenida y atajos de teclado (una vez por sesión).
+case $- in
+  *i*)
+    if [ -z "$DISPLAY" ] && [ -z "$WAYLAND_DISPLAY" ] && [ -z "${BLYAD_WELCOME_SHOWN:-}" ]; then
+      command -v blyad-welcome >/dev/null 2>&1 && blyad-welcome
+    fi
+    ;;
+esac
+BLYADEOF
+    fi
+  done
+  chown -R root:root /etc/skel
 fi
 chown -R blyad:blyad /home/blyad
 
@@ -212,7 +282,40 @@ Icon=system-software-install
 Terminal=false
 Categories=System;
 EOF
-  chmod 0644 /usr/share/applications/blyad-webapps.desktop /usr/share/applications/blyad-instalar.desktop
+  cat > /usr/share/applications/blyad-persist.desktop <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Habilitar persistencia (USB)
+Comment=Guarda tus archivos, apps y configuraciones entre reinicios en modo Live
+Exec=kitty -e sudo blyad-persist
+Icon=drive-harddisk
+Terminal=false
+Categories=System;
+EOF
+  cat > /usr/share/applications/blyad-settings.desktop <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Ajustes de Blyad Linux
+Comment=Red, Wi-Fi, Bluetooth, sonido, fondo y pantalla
+Exec=blyad-settings
+Icon=preferences-system
+Terminal=false
+Categories=Settings;System;
+EOF
+  chmod 0644 /usr/share/applications/blyad-webapps.desktop /usr/share/applications/blyad-instalar.desktop /usr/share/applications/blyad-persist.desktop /usr/share/applications/blyad-settings.desktop
+
+  # Repo Brave para actualizaciones post-instalación
+  if [ ! -f /etc/yum.repos.d/brave-browser.repo ]; then
+    cat > /etc/yum.repos.d/brave-browser.repo <<'BRAVEREPO'
+[brave-browser]
+name=Brave Browser
+enabled=1
+autorefresh=1
+baseurl=https://brave-browser-rpm-release.s3.brave.com/$basearch/
+gpgkey=https://brave-browser-rpm-release.s3.brave.com/brave-core.asc
+gpgcheck=1
+BRAVEREPO
+  fi
 fi
 
 # 5) Bases de datos y phpMyAdmin con nginx + php-fpm

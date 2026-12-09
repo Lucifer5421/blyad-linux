@@ -10,6 +10,20 @@ description: "ISOs Live de Блядь Linux: versión A (niri) y B (i3), con has
 Блядь Linux es una distribución **no independiente** basada en Fedora 45.
 Ambas ediciones arrancan directo al Window Manager, sin pantalla de login.
 
+## ⬇️ Descargar la ISO
+
+### BlyadLinux-niri.iso — versión A (niri / Wayland)
+
+- **Tamaño:** ~3.4 GB
+- **SHA-256:** `f94c3216df8bdc1e3a161a23440140940d0b09f43e54554c7629a075d138754c`
+- **Descarga:** [BlyadLinux-niri.iso (3.4 GB)](/downloads/BlyadLinux-niri.iso)
+
+### BlyadLinux-i3.iso — versión B (i3 / X11)
+
+- **Tamaño:** ~2.1 GB
+- **SHA-256:** `fdad444822fd1116132dc503e40f2f54936d2a716e8e4767bfb5bcc68f46cfaa`
+- **Descarga:** [BlyadLinux-i3.iso en el Release v1.1](https://github.com/Lucifer5421/blyad-linux/releases/tag/v1.1)
+
 | Edición | Window Manager | ISO | Partes |
 | --- | --- | --- | --- |
 | A | niri (Wayland) | `BlyadLinux-niri.iso` | `BlyadLinux-niri.iso.part00`, `.part01` |
@@ -50,7 +64,7 @@ sha256sum -c SHA256SUMS    # sobre la ISO ya reensamblada
 
 | ISO completa | SHA-256 |
 | --- | --- |
-| `BlyadLinux-niri.iso` | `08c220e60221d3180a196a81ca2ebaacebcab12b06f85e5742e5bf9323f661e8` |
+| `BlyadLinux-niri.iso` | `f94c3216df8bdc1e3a161a23440140940d0b09f43e54554c7629a075d138754c` |
 | `BlyadLinux-i3.iso` | `fdad444822fd1116132dc503e40f2f54936d2a716e8e4767bfb5bcc68f46cfaa` |
 
 ## Catálogo de aplicaciones y perfil visual
